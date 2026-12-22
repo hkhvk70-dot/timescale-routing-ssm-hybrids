@@ -1,0 +1,30 @@
+{
+  "protocol_id": "Campaign-12.0-Qwen4-GatedDeltaNet-RULER-LongContext-CriticalHeadQuant",
+  "created_at_utc": "2026-12-22T15:35:00Z",
+  "disclosure_on_preregistration": "Locked locally via SHA-256 prior to any forward pass on Qwen/Qwen4-35B-A3B or any RULER / P2a quantization evaluation. All confirmatory contrasts apply Holm-Bonferroni correction and report chance-corrected accuracy (Delta_cc) alongside hierarchical Bayesian / paired cluster-robust intervals.",
+  "new_6th_lineage_checkpoint": {
+    "repo_id": "Qwen/Qwen4-35B-A3B",
+    "arch_family": "GatedDeltaNet + Qwen Sparse Attention (3:1 sequential interleaved) + 4-stream Hyper-Connections + 256-expert MoE + PLE",
+    "linear_layers": 30,
+    "linear_v_heads_per_layer": 32,
+    "total_recurrent_heads": 960,
+    "full_attention_layers": 10,
+    "decay_equation": "g = -exp(A_log.float()) * softplus(in_proj_a(x).float() + dt_bias), pure multiplicative shift A_log += log_ratio leaves beta=sigmoid(in_proj_b(x)) and q/k/v/z strictly untouched"
+  },
+  "core_hypotheses_under_test": {
+    "H1_qwen4_rank_order_invariant": "On Qwen/Qwen4-35B-A3B (6th lineage, Gated DeltaNet), strictly monotone rank-preserving shifts within each layer's learned [min_alpha, max_alpha] support preserve K=16 recall far above matched-displacement incoherent within-support reassignment (rand_oct_in_support and perm_Wall, 10 seeds).",
+    "H2_qwen4_deep_fast_head_invariance": "Directly slowing deep-layer (L >= 1) <2-token fast DeltaNet heads by matched octave displacement leaves K=16 recall intact, extending the 14/15 falsification of local fast-head smearing to Gated DeltaNet.",
+    "H3_qwen4_hyperconnection_patching_dichotomy": "Test whether Qwen4-35B-A3B's 3:1 sequential interleaving causes 0% Clean Attention K,V rescue (matching Zamba2/Bamba/Granite) with recovery via Filler+Query DeltaNet patching, OR whether its 4-stream Hyper-Connections (hc_count=4) act as a parallel residual bypass enabling Clean Attention K,V rescue.",
+    "H4_p1_real_long_context_ruler": "Replicate the Rank-Preserving vs Incoherent-Wall dissociation and Parallel-vs-Sequential Causal Activation Patching on real long-context RULER tasks (4K and 8K Multi-Key NIAH with real essay prose haystacks + 4K Variable Tracking, N=64 each) across Qwen4-35B-A3B, Falcon-H1-7B-Instruct, and RWKV7-G1j-13.3B.",
+    "H5_p2a_critical_head_protected_quantization": "Under aggressive low-bit quantization (3-bit and 4-bit per-head weight/output quantization of recurrent mixer heads), preserving ONLY the disjoint-discovered Top-12.5% timescale-critical heads in BF16 significantly outperforms both All-Quant and budget-matched Random-12.5% (5-10 seeds) & Bot-12.5% protection on K=16 and real RULER 4K."
+  },
+  "gate0_mandatory_criteria": {
+    "m1_active_identity": "abs(dNLL) < 1e-4 and 100.0% item agreement with unhooked baseline",
+    "fp32_deltanet_reference_parity": "torch_chunk_gated_delta_rule vs pure step-by-step FP32 torch_recurrent_gated_delta_rule across N=50 real prompts (min_cos >= 0.999)",
+    "edited_carry_gate": "N=50 segmented state-carry vs full-context under 1.0x and PermWall (mean_kl < 0.05, top1 >= 0.88)"
+  },
+  "seeds": {
+    "confirmatory_10": [42, 137, 2026, 777, 999, 31415, 27182, 16180, 86753, 54321],
+    "mechanistic_and_ruler_5": [42, 137, 2026, 777, 999]
+  }
+}
