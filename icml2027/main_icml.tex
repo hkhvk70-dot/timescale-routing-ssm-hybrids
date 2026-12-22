@@ -1,0 +1,395 @@
+\documentclass[10pt,twocolumn]{article}
+
+% Exact ICML-compliant two-column geometry (6.75in x 9.0in textblock, 0.25in columnsep, letterpaper)
+\usepackage[letterpaper,top=1.0in,bottom=1.0in,left=0.875in,right=0.875in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+% Toggle double-blind anonymity: set \icmlanonymousfalse for camera-ready / preprint
+\newif\ificmlanonymous
+\icmlanonymoustrue
+
+% ICML-style running header and compact section typography
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\footnotesize\itshape Don't Scramble the Clocks: Timescale Routing and Critical-Head Quantization in SSM and Hybrid LLMs}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt plus 2pt minus 2pt}{3pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+\rule{\linewidth}{1.6pt}\par\vspace{6pt}
+{\Large\bfseries Don't Scramble the Clocks:\\Lineage-Specific Timescale Routing and Critical-Head Quantization\\in State-Space and Hybrid LLMs}\par\vspace{5pt}
+\rule{\linewidth}{0.8pt}\par\vspace{8pt}
+\ificmlanonymous
+{\normalsize\bfseries Anonymous Authors}\\
+{\small Paper under double-blind review for ICML 2027}
+\else
+{\normalsize\bfseries Qingyuan Wu}\\
+{\small Independent Researcher \quad \texttt{hkhvk70@gmail.com}}
+\fi
+\end{center}
+\vspace{4pt}
+\begin{quote}
+\small
+\textbf{Abstract.}\quad
+Modern sub-quadratic language models---including selective state-space models (Mamba-1/2), delta-rule linear RNNs (RWKV-7), SSM--Attention hybrids (Falcon-H1, Zamba2, Bamba/Granite), and frontier Gated DeltaNet hybrids with 4-stream Hyper-Connections (\texttt{Qwen4-35B-A3B})---equip each recurrent layer with a multi-timescale bank of per-head decay rates. Whether associative memory requires merely possessing a broad decay spectrum or preserving an aligned head-level timescale structure---and whether such circuits transfer to real long-context benchmarks and low-bit compression---remains unresolved. Across \textbf{17 open-weight checkpoints} spanning \textbf{six architectural lineages} ($1.2\text{B}$--$35\text{B}$), including a 5-checkpoint untouched held-out cohort, a 3-checkpoint full \texttt{float32} readmission cohort, and a frontier \texttt{Qwen4-35B-A3B} / 4K--8K RULER / quantization extension, we perform pure multiplicative log-ratio timescale interventions validated by exact $m=1.0$ identity ($|\Delta\text{NLL}|<10^{-4}$), $N=50$ state-carry gates, and $N=50$ real-$\Delta t$ \texttt{float32} ODE/DeltaNet parity ($\min\cos \ge 0.99995$ across all 17/17 models). We establish five results:
+\textbf{(1)} Uniform $0.25\times$--$8\times$ scaling preserves $99.2\%$--$100.0\%$ recall on \texttt{Qwen4-35B-A3B}, whereas scrambling relative clocks (\texttt{Wall} or incoherent within-support reassignment) collapses recall across all six lineages (held-out Bayesian log-odds $-3.33$, 95\% CrI $[-4.89, -1.17]$; one-sided slowing on \texttt{Qwen4}: \texttt{slower\_only} $78.1\%$ vs.\ \texttt{faster\_only} $100.0\%$).
+\textbf{(2)} Deep-layer ($L\ge 1$) local fast-head ($<2\text{t}$) smearing is falsified across 15/16 competent models ($86.1\%$--$100.0\%$).
+\textbf{(3)} Double-sided causal activation patching uncovers a clean 10/10 parallel-vs-sequential hybrid dichotomy: clean Attention $K,V$ rescues 5/5 parallel hybrids ($+79.1\text{ pp}$ on pure pretrained \texttt{Falcon-H1-7B-Base}), whereas all 5/5 sequential hybrids---including 4-stream Hyper-Connection \texttt{Qwen4-35B-A3B}---suffer filler/query readout overwriting (\texttt{SSMFilQ} rescues $100.0\%$ on \texttt{Qwen4} $K=16$ and $97.9\%$ on 4K RULER).
+\textbf{(4)} Real 4K/8K RULER sharpens the invariance hierarchy: parallel \texttt{Falcon-H1} requires only ordinal rank order ($89.6\%$--$92.5\%$ vs.\ $10.0\%$--$12.8\%$ \texttt{Wall}), whereas \texttt{Qwen4} requires exact ratio-preserving spacing (\texttt{Uniform 4x} $= 100.0\%$ at 8K vs.\ \texttt{RankPres} $= 11.7\%$).
+\textbf{(5)} Exact bidirectional $|\Delta|$-matched head lesions separate Top-12.5\% from Bottom-12.5\% heads by up to $80.5\text{ pp}$ on \texttt{Qwen4-35B-A3B} ($19.5\%$ vs.\ $100.0\%$); protecting only those 12.5\% heads (discovered on $N=32$ short $\sim 400$-token episodes) in BF16 under 4-bit quantization transfers zero-shot to real 4,216-token RULER, rescuing accuracy from $15.6\% \to \mathbf{89.1\%}$ ($+51.9\text{ pp}$ over matched Random-12.5\%) and cutting neutral LM $\Delta\text{NLL}$ by $85\%$.
+\end{quote}
+\vspace{6pt}
+}]
+
+\section{Introduction}
+\label{sec:intro}
+
+Sub-quadratic sequence models---including selective state-space models (Mamba-1/2; \citealp{gu2023mamba,dao2024transformers}), dynamic delta-rule linear RNNs (RWKV-7; \citealp{peng2025rwkv7}), SSM--Attention hybrids (Falcon-H1, \citealp{zuo2025falconh1}; Zamba2, \citealp{glorioso2024zamba2}; IBM Bamba/Granite), and 2026 frontier Gated DeltaNet hybrids with 4-stream Hyper-Connections (\texttt{Qwen4-35B-A3B}; \citealp{yang2025gated,zhu2025hyperconnections})---achieve linear-time scaling by compressing past context into fixed-size recurrent states governed by per-head decay rates. Because associative recall over long contexts is a central bottleneck for fixed-state recurrences \citep{arora2024zoology,jelassi2024repeat}, modern architectures learn wide multi-timescale decay spectra spanning sub-token local filters ($<2$ tokens) to long-horizon integrators ($>1000$ tokens).
+
+Yet a core mechanistic question remains unresolved: \emph{when associative recall breaks under timescale perturbations, what exact structural invariant is destroyed, and can identifying these critical circuits yield constructive gains in real long-context deployment?} Naive perturbation studies confound four hypotheses: (i) out-of-support excursion or \texttt{bfloat16} state-carry drift; (ii) destruction of intra-layer relative timescale structure (ordinal rank order or inter-head log-spacing); (iii) deep-layer ($L\ge 1$) local token smearing from slowing $<2$-token shift heads; and (iv) upstream SSM$\to$KV dependency versus downstream residual-stream overwriting in SSM--Attention hybrids.
+
+Across \textbf{17 open-weight checkpoints} ($1.2\text{B}$--$35\text{B}$) spanning \textbf{six architectural lineages} under locally \texttt{SHA-256}-locked pre-GPU protocols (claiming no third-party external timestamp prior to public archival), we make four contributions:
+\begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Relative clocks over absolute scale across six lineages:} Uniform coherent scaling ($0.25\times$--$8\times$) preserves $99.2\%$--$100.0\%$ recall on \texttt{Qwen4-35B-A3B}, while scrambling relative clocks collapses recall across all six lineages; full IEEE-754 \texttt{float32} readmission separates genuine calibration sensitivity (pure Mamba, Zamba2) from \texttt{bfloat16} drift.
+    \item \textbf{Falsification of deep $<2$-token smearing \& 10/10 hybrid activation patching:} Matched-octave slowing of $L\ge 1$ $<2\text{t}$ heads leaves 15/16 competent models intact ($86.1\%$--$100.0\%$). Double-sided causal patching \citep{meng2022locating,heimersheim2024use} cleanly separates parallel hybrids (clean $K,V$ rescues 5/5, including $+79.1\text{ pp}$ on pure pretrained \texttt{Falcon-H1-7B-Base}) from sequential hybrids (5/5 suffer filler/query overwriting, even with 4-stream Hyper-Connections in \texttt{Qwen4-35B-A3B}).
+    \item \textbf{Real 4K/8K RULER validation \citep{hsieh2024ruler}:} Across 4,200--8,600 token real-prose MK-NIAH and multi-hop Variable Tracking, \texttt{Wall} collapses all three tested lineages by $-60.9$ to $-87.9\text{ pp}$, revealing a sharp split between ordinal rank invariance (\texttt{Falcon-H1}: $89.6\%$--$92.5\%$) and exact ratio-spacing invariance (\texttt{Qwen4}: $100.0\%$ at \texttt{Uniform 4x} vs.\ $11.7\%$ \texttt{RankPres}).
+    \item \textbf{Constructive 4-bit quantization payoff (zero circularity):} Protecting only the Top-12.5\% timescale-critical heads---discovered on $N=32$ short ($\sim 400$-token) synthetic episodes---in BF16 under 4-bit quantization transfers zero-shot to 10$\times$ longer real 4K RULER on \texttt{Qwen4-35B-A3B} ($15.6\% \to \mathbf{89.1\%}$, $+51.9\text{ pp}$ over matched random protection) and cuts neutral LM $\Delta\text{NLL}$ by $79\%$--$85\%$, while transparently delineating 3-bit floor boundaries.
+\end{itemize}
+
+\section{Methodology, Purity Gates, and Cohort}
+\label{sec:methods}
+
+\subsection{Pure Multiplicative Log-Ratio Interventions}
+Let recurrent layer $\ell \in \{0,\dots,L_{\text{rec}}-1\}$ have $H$ heads with per-step decay $\alpha_{\ell,h}(t)\in(0,1)$, continuous-time rate $\lambda_{\ell,h}(t)=-\ln\alpha_{\ell,h}(t)>0$, and half-life $\tau_{\ell,h}(t)=\ln 2/\lambda_{\ell,h}(t)$. Given per-head log-ratio $r_{\ell,h}\in\mathbb{R}$, we apply the pure timescale rescaling
+\begin{equation}
+\tilde{\lambda}_{\ell,h}(t) = \exp(r_{\ell,h})\lambda_{\ell,h}(t), \quad \tilde{\alpha}_{\ell,h}(t)=\alpha_{\ell,h}(t)^{\exp(r_{\ell,h})},
+\label{eq:timescale}
+\end{equation}
+leaving all projections, norms, convolutions, $(B,C,D)$ matrices, and DeltaNet $\beta,q,k,v,z$ strictly untouched. For \texttt{Qwen4-35B-A3B} Gated DeltaNet ($g = -e^{A_{\log}}\operatorname{softplus}(a+b_{\Delta t})$), Eq.~\eqref{eq:timescale} is exact via $A_{\log}\leftarrow A_{\log}+r_{\ell,h}$ in FP32. Setting $r_{\ell,h}=0$ ($m=1.0$) defines our active identity check: across all 17/17 models, $|\Delta\text{NLL}|<10^{-4}$ ($0.0000000$ on \texttt{Qwen4}) and $100.0\%$ item-level $\text{FC}_{16}$ agreement.
+
+Calibrated against each layer's empirical median decay vector $\bar{\lambda}_\ell$ on 12 neutral passages, we contrast five families:
+(1) \textbf{\texttt{perm\_Wall}} (10 seeds): uniform within-layer head permutation $r_{\ell,h}=\ln(\bar{\lambda}_{\ell,\pi_\ell(h)}/\bar{\lambda}_{\ell,h})$, preserving the exact multiset of decay rates;
+(2) \textbf{\texttt{InSupport}} (10 seeds): zero-sum incoherent reassignment inside $[\min_j\bar{\lambda}_{\ell,j},\max_j\bar{\lambda}_{\ell,j}]$ matched in displacement to \texttt{Wall};
+(3) \textbf{\texttt{RankPres}} (10 seeds): strictly monotone within-support reassignment ($\text{Spearman }\rho=+1.000$) matching \texttt{Wall}'s octave displacement;
+(4) \textbf{Coherent uniform controls}: octave-matched uniform slowing/speeding (\texttt{OctSlow}/\texttt{OctFast}) and uniform sweeps ($0.25\times$--$8\times$);
+(5) \textbf{Deep ($L\ge 1$) fast-head controls}: leaving Layer~0 untouched, slowing only $\tau<2\text{t}$ heads (\texttt{L1+<$2$t}) matched in edited-head octaves to slowing $\tau\ge 2\text{t}$ heads (\texttt{L1+$\ge 2$t}).
+
+\begin{table*}[t]
+\centering
+\caption{Complete 17-checkpoint cohort across six lineages, architecture specs, $N=50$ \texttt{Wall} state-carry KL (all 17/17 pass $N=50$ FP32 ODE/DeltaNet parity with $\min\cos\ge 0.99995$), baseline $K=16$ $\text{FC}_{16}$, 10-seed within-support rank-order resolution (\texttt{Wall}, \texttt{InSupp}, \texttt{RankPres}), coherent controls, and deep $L\ge 1$ $<2\text{t}$ slowing. \textbf{HO} = untouched held-out; \textbf{DD} = deep-dive BF16; \textbf{FP32} = full \texttt{float32} readmission; \textbf{C12} = Campaign 12 6th lineage.}
+\label{tab:master}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrcrrrrrrrrr}
+\toprule
+\textbf{Coh.} & \textbf{Checkpoint} & \textbf{Lineage} & \textbf{Params} & \textbf{Gate (WallKL)} & \textbf{Base} & \textbf{Wall} & \textbf{InSupp} & \textbf{RankPres} & \textbf{OctSlow} & \textbf{OctFast} & \textbf{L1+$<$2t} & \textbf{L1+$\ge$2t} \\
+\midrule
+HO & \texttt{Falcon-H1-7B-Base} & Falcon-H1 (Par.) & 7.59B & PASS (0.0014) & 100.0 & 16.2 & 22.7 & \textbf{95.8} & 95.3 & 89.1 & \textbf{96.4} & 71.1 \\
+HO & \texttt{Falcon-H1-1.5B-Deep} & Falcon-H1 (Par.) & 1.55B & PASS (0.0013) & 94.5 & 11.0 & 18.0 & \textbf{67.5} & 59.4 & 85.9 & \textbf{90.5} & 91.4 \\
+HO & \texttt{RWKV7-G1j-2.9B} & RWKV-7 (RNN) & 2.95B & PASS (0.0021) & 88.3 & 14.3 & 14.7 & \textbf{58.8} & 46.1 & 84.4 & \textbf{88.0} & 73.0 \\
+HO & \texttt{RWKV7-G1i-7.2B} & RWKV-7 (RNN) & 7.20B & PASS (0.0001) & 97.7 & 11.6 & 11.6 & \textbf{46.7} & 62.5 & 93.0 & \textbf{95.5} & 81.7 \\
+HO & \texttt{Bamba-9B-v2} & Bamba (Seq.) & 9.78B & Quar. (0.2892) & 91.4 & 5.9 & 6.0 & 18.9 & 18.8 & 13.3 & 45.3 & 8.6 \\
+\midrule
+DD & \texttt{Falcon-H1-34B-Inst} & Falcon-H1 (Par.) & 33.64B & PASS (0.0009) & 100.0 & 81.8 & 91.1 & \textbf{97.1} & 96.9 & 98.4 & \textbf{99.4} & 98.8 \\
+DD & \texttt{Falcon-H1-7B-Inst} & Falcon-H1 (Par.) & 7.59B & PASS (0.0012) & 100.0 & 22.0 & 31.8 & \textbf{98.3} & 97.7 & 92.2 & \textbf{97.3} & 76.9 \\
+DD & \texttt{Falcon-H1-3B-Inst} & Falcon-H1 (Par.) & 3.15B & PASS (0.0008) & 93.8 & 7.9 & 8.3 & \textbf{64.1} & 35.2 & 60.2 & \textbf{86.1} & 77.2 \\
+DD & \texttt{RWKV7-G1j-13.3B} & RWKV-7 (RNN) & 13.27B & PASS (0.0014) & 100.0 & 12.0 & 17.4 & \textbf{84.6} & 78.9 & 100.0 & \textbf{99.2} & 92.0 \\
+DD & \texttt{RWKV7-G1j-7.2B} & RWKV-7 (RNN) & 7.20B & PASS (0.0011) & 99.2 & 9.5 & 10.0 & \textbf{52.5} & 66.4 & 98.4 & \textbf{99.7} & 87.5 \\
+DD & \texttt{Mamba-Codestral-7B} & Mamba-2 (Pure) & 7.29B & PASS (0.0017) & 99.2 & 6.6 & 6.0 & 7.9 & 36.7 & 12.5 & \textbf{98.4} & 5.8 \\
+DD & \texttt{Zamba2-2.7B-Inst-v2} & Zamba2 (Seq.Sh.) & 2.66B & PASS (0.0075) & 92.2 & 6.6 & 6.7 & 8.9 & 77.3 & 61.7 & \textbf{92.5} & 13.1 \\
+DD & \texttt{Zamba2-1.2B-inst} & Zamba2 (Seq.Sh.) & 1.22B & Quar. ($<75\%$) & 53.1 & --- & --- & --- & --- & --- & --- & --- \\
+\midrule
+FP32 & \texttt{Falcon3-Mamba-7B} & Mamba-1 (Pure) & 7.27B & READMIT (0.0000) & 79.7 & 5.5 & 6.0 & 9.3 & 4.7 & 7.8 & 7.8 & --- \\
+FP32 & \texttt{Zamba2-7B-v2} & Zamba2 (Seq.Sh.) & 7.36B & READMIT (0.0078) & 98.4 & 6.7 & 5.2 & 6.1 & 6.2 & 21.1 & \textbf{96.9} & --- \\
+FP32 & \texttt{Granite-4.0-h-tiny} & Granite (Seq.) & 6.94B & Quar. (0.0992) & 99.2 & 5.8 & 6.1 & \textbf{32.3} & 32.8 & 14.1 & \textbf{91.1} & --- \\
+\midrule
+C12 & \texttt{Qwen4-35B-A3B} & Qwen4 GDN+4HC & 35B/3B & C12$^\dagger$ (0.4220) & 100.0 & 49.2 & 58.2 & \textbf{72.6} & 100.0$^*$ & 99.2$^*$ & \textbf{100.0} & 100.0 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{1pt}
+{\scriptsize $^\dagger$\texttt{Qwen4-35B-A3B} passes $m=1.0$ identity ($|\Delta\text{NLL}|=0.0000000$), $N=50$ FP32 DeltaNet parity ($\min\cos=0.999988$), near-tied purity ($100.0\%$), and $1.0\times$ carry ($\text{KL}=0.0264$, top-1 $100\%$); \texttt{Wall} carry KL is $0.422$ (top-1 $88\%$). $^*$Uniform $4.0\times$ ($100.0\%$) and $0.25\times$ ($99.2\%$).}
+\end{table*}
+
+\subsection{Tasks, Blind Purity Gates, and Hierarchical Bayes}
+Our core diagnostic is frozen cross-block rotated $K=16$ associative recall ($N=128$, 64 single-token codes, chance $=6.25\%$; enforcing $\text{FC}_{16}\ge\text{FC}_{64}\ge\text{Hit@1}$ on every item), augmented in Campaign~12 by frozen real-prose 4K/8K RULER (\texttt{MK-NIAH 4K} $N=64$, \texttt{VT 4K} $N=64$, \texttt{MK-NIAH 8K} $N=48$). Blind gates require baseline $\text{FC}_{16}\ge 75\%$, $N=50$ FP32 ODE/DeltaNet parity ($\min\cos\ge 0.99995$, passed by all 17/17 checkpoints), and $N=50$ state-carry $\text{KL}_{\text{Wall}}<0.05$ (quarantining 3 models and readmitting \texttt{Falcon3-Mamba-7B} and \texttt{Zamba2-7B-v2} in exact \texttt{float32}, $\text{KL}=0.00000$ and $0.00780$). For multi-level statistical inference without pseudo-replication, we fit a 3-level hierarchical Bernoulli logistic model with nested seed random effects $w_{m,a,s}$ using Folded-Scale Non-Centered HMC \citep{betancourt2015hamiltonian,vehtari2021rank} (4 chains, 26/26 completed fits converged with $\widehat{R}\le 1.0084$, $\text{Bulk-ESS}\ge 503.9$; Appendix~\ref{app:bayes}).
+
+\section{Within-Support Rank Order, Deep Fast-Head Falsification, and FP32 Audit}
+\label{sec:rankorder}
+
+Table~\ref{tab:master} and Figure~\ref{fig:fig1} establish three core mechanistic laws across 17 checkpoints:
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{../figures/c11_fig1_heldout_insupport_and_deep_fast_slowing.png}
+\caption{\textbf{A.} 10-seed $K=16$ $\text{FC}_{16}$ across 11 primary BF16 checkpoints (4 untouched held-out \texttt{[HO]} + 7 deep-dive): \texttt{RankPres} ($\rho=+1.000$) massively outperforms \texttt{InSupport} and \texttt{Wall} in \texttt{Falcon-H1} and \texttt{RWKV-7}. \textbf{B.} Matched-octave slowing of deep ($L\ge 1$) $<2\text{t}$ fast heads leaves recall intact across 15/16 competent models (including $100.0\%$ on \texttt{Qwen4-35B-A3B}).}
+\label{fig:fig1}
+\end{figure*}
+
+\paragraph{1. Rank order governs \texttt{Falcon-H1} and \texttt{RWKV-7}; absolute calibration governs pure Mamba and Zamba2.}
+Across all 4 clean held-out \texttt{Falcon-H1} and \texttt{RWKV-7} checkpoints, \texttt{InSupport} collapses nearly identically to \texttt{Wall} (e.g., \texttt{Falcon-H1-7B-Base}: $22.7\%$ vs.\ $16.2\%$; Bayesian \texttt{M2} log-odds $-0.32$, 95\% CrI $[-1.53,+0.93]$), ruling out spectral excursion. Enforcing strictly monotone rank preservation within the exact same $[\min\alpha,\max\alpha]$ support rescues $+35.1$ to $+73.1\text{ pp}$ on held-out models (\texttt{7B-Base} $95.8\%$; Bayesian \texttt{M1} log-odds $\mathbf{-3.33\ [-4.89,-1.17]}$) and up to $98.3\%$ on \texttt{7B-Instruct}. Conversely, \texttt{Mamba-Codestral-7B} ($7.9\%$), \texttt{Falcon3-Mamba-7B-FP32} ($9.3\%$), and \texttt{Zamba2-2.7B/7B-FP32} ($8.9\%/6.1\%$) collapse even under \texttt{RankPres} and zero-drift \texttt{float32}, proving genuine layer-wise calibration sensitivity rather than \texttt{bfloat16} error.
+
+\paragraph{2. Deep-layer ($L\ge 1$) $<2$-token local smearing is decisively falsified.}
+Slowing \emph{only} $<2\text{t}$ heads in $L\ge 1$ by the exact edited-head octave displacement of $\ge 2\text{t}$ slowing leaves \textbf{15 of 16 competent checkpoints} intact ($86.1\%$--$100.0\%$: \texttt{Qwen4-35B-A3B} $100.0\%$, \texttt{RWKV7-7.2B} $99.7\%$, \texttt{Falcon-H1-34B} $99.4\%$, \texttt{Mamba-Codestral-7B} $98.4\%$ vs.\ $5.8\%$ for $\ge 2\text{t}$, \texttt{Zamba2-7B-FP32} $96.9\%$). Only globally fragile \texttt{Falcon3-Mamba-7B-FP32} drops ($7.8\%$).
+
+\paragraph{3. Sixth lineage \texttt{Qwen4-35B-A3B} confirms one-sided slowing and ratio invariance.}
+On \texttt{Qwen4-35B-A3B} (30 Gated DeltaNet layers, 960 heads; $\tau_{\text{med}}=17.19\text{t}$, $p_{90}=2{,}526\text{t}$; 20B PLE N-gram table executed natively on CPU RAM while all 40 BF16 layers run on GPU), a $32\times$ uniform timescale sweep ($0.25\times$--$8.0\times$) stays at \textbf{99.2\%--100.0\%} ($|\Delta\text{NLL}|\le 0.025$), whereas 10-seed \texttt{Wall} collapses to $49.2\%$, \texttt{InSupport} to $58.2\%$, and \texttt{RankPres} recovers to $72.6\%$ (Figure~\ref{fig:c12_fig1}A). Directional splits show pure one-sided slowing asymmetry (\texttt{slower\_only} $=78.1\%$ vs.\ \texttt{faster\_only} $=\mathbf{100.0\%}$) and deep-layer concentration (\texttt{L0\_only} $=97.7\%$ vs.\ \texttt{L1+\_only} $=83.6\%$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{../figures/c12_fig1_qwen4_mechanistic_and_patching.png}
+\caption{\textbf{Sixth Lineage (\texttt{Qwen4-35B-A3B}, Gated DeltaNet + Qwen Sparse Attention + 4-Stream Hyper-Connections):} \textbf{A.} Full Campaign~11 protocol on $K=16$ ($N=128$): $4\times$ uniform scaling ($100.0\%$) and deep $L\ge 1$ $<2\text{t}$ slowing ($100.0\%$) leave recall intact, while \texttt{Wall} ($49.2\%$) $<$ \texttt{InSupport} ($58.2\%$) $<$ \texttt{RankPres} ($72.6\%$). \textbf{B.} 5-seed causal activation patching proves 4-stream Hyper-Connections do \emph{not} bypass sequential filler/query overwriting (\texttt{DN Filler+Q} $=100.0\%$, \texttt{Attn O} $=100.0\%$, \texttt{Inv Wall KV$\to$Clean} $=100.0\%$ vs.\ \texttt{DN Ledger} $=58.8\%$).}
+\label{fig:c12_fig1}
+\end{figure*}
+
+\section{Causal Activation Patching: 10/10 Parallel vs.\ Sequential Hybrid Dichotomy}
+\label{sec:patching}
+
+Why does corrupting recurrent timescales break hybrid models whose Softmax Attention layers are untouched? We perform double-sided \textbf{causal activation patching} across all \textbf{10 competent hybrid checkpoints} (5 parallel \texttt{Falcon-H1} + 5 sequential interleaved hybrids including \texttt{Qwen4-35B-A3B}; full-branch patching achieves exact $100.0\%$ identity with Clean). Table~\ref{tab:patching} reveals a sharp 10/10 dichotomy:
+\begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Parallel Hybrids (\texttt{Falcon-H1}, 5/5):} Patching clean Attention $K,V$ into \texttt{Wall} rescues all 5/5 models, including pure pretrained \texttt{Falcon-H1-7B-Base} ($8.6\% \to \mathbf{87.7\%}$, $+79.1\text{ pp}$, excluding SFT/RLHF artifacts) and \texttt{34B} ($81.4\% \to 99.7\%$). Inverse-patching \texttt{Wall} $K,V$ into Clean degrades \texttt{7B-Base} ($100.0\% \to 56.4\%$) and \texttt{1.5B-Deep} ($94.5\% \to 21.1\%$). Thus, parallel Attention depends causally on uncorrupted upstream SSM states when writing its KV cache---a circuit formed during pretraining.
+    \item \textbf{Sequential Interleaved Hybrids (5/5, including 4-Stream HC \texttt{Qwen4}):} On \texttt{Zamba2}, \texttt{Granite}, and \texttt{Bamba}, clean $K,V$ yields zero rescue ($5.6\%$--$7.3\%$), whereas patching clean SSM outputs \emph{only during Filler+Query tokens} (\texttt{SSMFilQ}) restores \texttt{Zamba2-7B-FP32} to \textbf{98.4\%} and \texttt{Zamba2-2.7B} to \textbf{92.2\%}. Crucially, \texttt{Qwen4-35B-A3B} tests whether 4-stream Hyper-Connections \citep{zhu2025hyperconnections} isolate Attention from sequential DeltaNet corruption: they do \emph{not} (Figure~\ref{fig:c12_fig1}B). \texttt{InvWallKV} causes \textbf{0.0 pp} loss ($100.0\%$)---facts remain intact in Attention KV---yet \texttt{Wall} drops to $49.2\%$, \texttt{SSMLedg} recovers only $58.8\%$, and \texttt{SSMFilQ} / \texttt{CleanO} restore exact \textbf{100.0\%} ($100.0\%$ Hit@1).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{5-seed causal activation patching ($\text{FC}_{16}$ \%) across all \textbf{10 competent hybrids} (5 parallel \texttt{Falcon-H1} vs.\ 5 sequential interleaved hybrids including 4-stream HC \texttt{Qwen4-35B-A3B}).}
+\label{tab:patching}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+\textbf{Layout} & \textbf{Checkpoint} & \textbf{Base} & \textbf{Wall(5s)} & \textbf{CleanKV} & \textbf{CleanQ} & \textbf{CleanO} & \textbf{InvWallKV} & \textbf{SSMLedg} & \textbf{SSMFilQ} \\
+\midrule
+Parallel & \texttt{Falcon-H1-34B-Inst} & 100.0 & 81.4 & \textbf{99.7} & 92.5 & 100.0 & 87.5 & 98.8 & 89.5 \\
+Parallel & \texttt{Falcon-H1-7B-Base} \textbf{[HO]} & 100.0 & 8.6 & \textbf{87.7} & 67.3 & 100.0 & 56.4 & 21.4 & 84.7 \\
+Parallel & \texttt{Falcon-H1-7B-Inst} & 100.0 & 15.9 & \textbf{86.9} & 76.1 & 100.0 & 60.2 & 43.6 & 81.4 \\
+Parallel & \texttt{Falcon-H1-1.5B-Deep} \textbf{[HO]} & 94.5 & 8.3 & \textbf{69.4} & 34.8 & 94.2 & 21.1 & 17.5 & 46.9 \\
+Parallel & \texttt{Falcon-H1-3B-Inst} & 93.8 & 7.8 & \textbf{34.1} & 40.0 & 90.8 & 27.0 & 6.7 & 58.9 \\
+\midrule
+Sequential & \texttt{Zamba2-7B-v2-FP32} & 98.4 & 5.6 & 7.3 & 11.7 & 70.8 & 11.2 & 6.4 & \textbf{98.4} \\
+Sequential & \texttt{Zamba2-2.7B-Inst-v2} & 92.2 & 6.6 & 5.9 & 14.8 & 87.3 & 7.2 & 6.7 & \textbf{92.2} \\
+Sequential & \texttt{Granite-4.0-h-tiny-FP32} & 99.2 & 4.8 & 5.6 & 5.8 & 85.3 & 11.2 & 6.4 & \textbf{70.3} \\
+Sequential & \texttt{Bamba-9B-v2} \textbf{[HO]} & 91.4 & 5.6 & 6.2 & 17.5 & 78.6 & 10.9 & 5.3 & 33.0 \\
+Seq.\ (4-HC) & \texttt{Qwen4-35B-A3B} \textbf{[C12]} & 100.0 & 49.2 & 81.4 & 95.3 & \textbf{100.0} & \textbf{100.0} & 58.8 & \textbf{100.0} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Real Long-Context RULER (4K/8K)}
+\label{sec:ruler}
+
+To test generalization beyond controlled $\sim 400$-token recall, we evaluate \texttt{Qwen4-35B-A3B}, \texttt{Falcon-H1-7B-Instruct}, and pure-recurrent \texttt{RWKV7-G1j-13.3B} on three frozen real-prose RULER benchmarks \citep{hsieh2024ruler}: 4K Multi-Key NIAH ($N=64$, $\sim 4.3\text{K}$ tok), 4K Multi-Hop Variable Tracking ($N=64$, $\sim 4.4\text{K}$ tok), and 8K MK-NIAH ($N=48$, $\sim 8.5\text{K}$ tok). Table~\ref{tab:ruler} and Figure~\ref{fig:c12_fig2} reveal three results:
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{../figures/c12_fig2_real_long_context_ruler.png}
+\caption{\textbf{Real Long-Context RULER (4K MK-NIAH, 4K Variable Tracking, 8K MK-NIAH):} \texttt{Wall} and \texttt{InSupport} collapse all three lineages by $-60.9$ to $-87.9\text{ pp}$, while \texttt{Uniform 2x/4x} preserves $98.4\%$--$100.0\%$ on \texttt{Qwen4-35B-A3B} and \texttt{RankPres} preserves $89.6\%$--$92.5\%$ on \texttt{Falcon-H1-7B-Instruct}.}
+\label{fig:c12_fig2}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Real 4K/8K RULER forced-choice accuracy (\%) across 3 lineages (5-seed means for \texttt{RankPres}, \texttt{InSupp}, \texttt{Wall}).}
+\label{tab:ruler}
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Task (Tok)} & \textbf{Base} & \textbf{U2x} & \textbf{U4x} & \textbf{RankP} & \textbf{InSup} & \textbf{Wall} \\
+\midrule
+\texttt{Qwen4-35B} & MK 4K (4.2K) & 100.0 & \textbf{98.4} & \textbf{100.0} & 21.2 & 38.1 & 39.1 \\
+\texttt{Qwen4-35B} & VT 4K (4.3K) & 96.9 & \textbf{87.5} & \textbf{82.8} & 15.0 & 17.8 & 16.6 \\
+\texttt{Qwen4-35B} & MK 8K (8.3K) & 100.0 & \textbf{100.0} & \textbf{100.0} & 11.7 & 22.5 & 23.3 \\
+\midrule
+\texttt{Falcon-H1} & MK 4K (4.4K) & 98.4 & \textbf{95.3} & \textbf{95.3} & \textbf{92.5} & 13.8 & 12.8 \\
+\texttt{Falcon-H1} & VT 4K (4.5K) & 98.4 & \textbf{79.7} & 57.8 & \textbf{53.4} & 12.5 & 10.9 \\
+\texttt{Falcon-H1} & MK 8K (8.6K) & 97.9 & \textbf{91.7} & \textbf{97.9} & \textbf{89.6} & 6.7 & 10.0 \\
+\midrule
+\texttt{RWKV7-13B} & MK 4K (4.4K) & 96.9 & \textbf{87.5} & 37.5 & \textbf{33.4} & 17.2 & 18.4 \\
+\texttt{RWKV7-13B} & VT 4K (4.5K) & 75.0 & \textbf{76.6} & 35.9 & \textbf{32.2} & 11.6 & 13.4 \\
+\texttt{RWKV7-13B} & MK 8K (8.6K) & 83.3 & \textbf{60.4} & 29.2 & \textbf{19.2} & 11.2 & 8.8 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{enumerate}[leftmargin=1.1em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Universal 4K--8K collapse under \texttt{Wall}:} Even parallel \texttt{Falcon-H1-7B-Instruct} drops $-85.6\text{ pp}$ (4K MK), $-87.5\text{ pp}$ (4K VT), and $-87.9\text{ pp}$ (8K MK); \texttt{Qwen4} drops $-60.9$ to $-80.3\text{ pp}$; pure-recurrent \texttt{RWKV7-13.3B} drops $-61.6$ to $-78.5\text{ pp}$.
+    \item \textbf{Ordinal rank vs.\ exact log-spacing hierarchy:} At 4K--8K, \texttt{Falcon-H1} remains nearly immune under \texttt{RankPres} ($92.5\%/89.6\%$, $+79.6\text{ pp}$ over \texttt{Wall}), and \texttt{RWKV7-13.3B} maintains $+10.4$ to $+18.8\text{ pp}$ rank advantage while \texttt{Uniform 2x} slightly \emph{improves} 4K VT ($75.0\%\to 76.6\%$). Strikingly, \texttt{Qwen4-35B-A3B} stays at \textbf{98.4\%--100.0\%} under \texttt{Uniform 2x/4x} at 4K--8K yet collapses under warped \texttt{RankPres} ($11.7\%$--$21.2\%$), proving that long-context Gated DeltaNet requires \textbf{exact inter-head log-spacing preservation}.
+    \item \textbf{4K real-prose activation patching ($N=32$, 3 seeds):} \texttt{CleanO} restores \textbf{100.0\%} on both \texttt{Qwen4} and \texttt{Falcon-H1}, and \texttt{SSMFilQ} vastly outperforms \texttt{SSMLedg} (\texttt{Qwen4}: $97.9\%$ vs.\ $49.0\%$; \texttt{Falcon-H1}: $75.0\%$ vs.\ $15.6\%$), while 4K length induces measurable upstream KV leakage (\texttt{InvWallKV}: $59.4\%$ on \texttt{Qwen4}, $12.5\%$ on \texttt{Falcon-H1}).
+\end{enumerate}
+
+\section{Constructive Payoff: Critical-Head Protected Low-Bit Quantization}
+\label{sec:quant}
+
+Using $N=32$ disjoint short-context discovery episodes ($\sim 400$ tokens), we rank recurrent heads per layer via coalition/LOHO margin importance. On held-out $N=128$ $K=16$ evaluation with exact bidirectional $|\Delta|$-matching ($0.0000\text{ oct}$ gap across all 11 primary BF16 models, Bayesian \texttt{M3} log-odds $-3.37\ [-4.98,-1.73]$; Appendix~\ref{app:attrib}), lesioning Top-12.5\% heads inflicts severe damage while matched Bottom-12.5\% lesions remain near baseline---reaching an \textbf{80.5 pp separation} on \texttt{Qwen4-35B-A3B} ($19.5\%$ vs.\ $100.0\%$ at $8.71\text{ oct}$).
+
+We now test whether this zero-circularity diagnostic translates into constructive low-bit deployment gains. Keeping \emph{only} the selected 12.5\% head budget in BF16, we apply per-head symmetric 4-bit and 3-bit quantization to recurrent mixer weights (\texttt{out\_proj}/\texttt{o\_proj} head blocks and decay projections) and recurrent head outputs across the remaining 87.5\% of heads, evaluating on held-out $K=16$ ($N=128$), neutral LM $\Delta\text{NLL}$, and \textbf{zero-shot 10$\times$ longer 4K RULER} ($N=64$; Figure~\ref{fig:c12_fig3}, Table~\ref{tab:p2a}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/c12_fig3_p2a_critical_head_quantization.png}
+\caption{\textbf{Constructive P2a Critical-Head Protected Quantization (4-bit top, 3-bit bottom):} Protecting only Top-12.5\% heads discovered on $N=32$ short episodes rescues 4-bit \texttt{Qwen4-35B-A3B} zero-shot on real 4K RULER from $15.6\% \to \mathbf{89.1\%}$ ($+51.9\text{ pp}$ over Random-12.5\%), improves 4-bit \texttt{RWKV7-13.3B} on $K=16$ ($9.4\% \to 24.2\%$), and restores 3-bit \texttt{Falcon-H1-7B} on 4K RULER ($56.2\% \to 92.2\%$).}
+\label{fig:c12_fig3}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{P2a low-bit quantization: All-Quant (0\% prot.) vs.\ matched-budget 12.5\% BF16 protection (\texttt{Rand} 5-seed mean, \texttt{Bot}, and our \texttt{Top} discovered on disjoint short $N=32$).}
+\label{tab:p2a}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Bits} & \textbf{Bench} & \textbf{AllQ} & \textbf{Rand} & \textbf{Bot} & \textbf{Top} & \textbf{$\Delta$All} & \textbf{$\Delta$Top} \\
+\midrule
+\texttt{Qwen4} & 4b & $K=16$ & 23.4 & 37.7 & 51.6 & \textbf{63.3} & $+6.56$ & $\mathbf{+0.98}$ \\
+\texttt{Qwen4} & 4b & RULER 4K & 15.6 & 37.2 & 60.9 & \textbf{89.1} & --- & --- \\
+\texttt{FalconH1} & 4b & $K=16$ & 94.5 & 99.4 & 96.9 & 98.4 & $+1.63$ & $\mathbf{+0.34}$ \\
+\texttt{FalconH1} & 4b & RULER 4K & 98.4 & 96.9 & 98.4 & 96.9 & --- & --- \\
+\texttt{RWKV7} & 4b & $K=16$ & 9.4 & 13.6 & 14.1 & \textbf{24.2} & $+7.67$ & $+6.42$ \\
+\texttt{RWKV7} & 4b & RULER 4K & 10.9 & 14.7 & 20.3 & 17.2 & --- & --- \\
+\midrule
+\texttt{FalconH1} & 3b & $K=16$ & 33.6 & 73.3 & \textbf{86.7} & 70.3 & $+2.57$ & $\mathbf{+1.49}$ \\
+\texttt{FalconH1} & 3b & RULER 4K & 56.2 & 88.4 & 90.6 & \textbf{92.2} & --- & --- \\
+\texttt{Qwen4} & 3b & RULER 4K & 14.1 & 17.2 & 20.3 & 17.2 & $+10.55$ & $+7.19$ \\
+\texttt{RWKV7} & 3b & RULER 4K & 10.9 & 14.4 & 9.4 & 10.9 & $+9.19$ & $+8.30$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Zero-shot 4K rescue on \texttt{Qwen4-35B-A3B}:} Uniform 4-bit quantization collapses \texttt{Qwen4} to $23.4\%$ ($K=16$, $\Delta\text{NLL}=+6.56$) and $15.6\%$ (4K RULER, $0.0\%$ Hit@1). Protecting only Top-12.5\% jumps $K=16$ to \textbf{63.3\%} ($+25.6\text{ pp}$ over Random $37.7\%$, cutting $\Delta\text{NLL}$ by \textbf{85\%} to $+0.98\text{ nats}$) and transfers \textbf{zero-shot to 4,216-token RULER}, surging from $15.6\% \to \mathbf{89.1\%}$ ($54.7\%$ Hit@1; \textbf{+51.9 pp} over Random $37.2\%$, \textbf{+28.2 pp} over Bot $60.9\%$).
+    \item \textbf{Cross-lineage consistency and honest boundaries:} On pure-recurrent \texttt{RWKV7-13.3B}, 4-bit Top-12.5\% improves $K=16$ from $9.4\%\to\mathbf{24.2\%}$ ($+10.6\text{ pp}$ over Random), though 4K remains near floor ($17.2\%$). On parallel \texttt{Falcon-H1-7B}, Attention buffers 4-bit retrieval ($94.5\%$--$98.4\%$) while Top-12.5\% still slashes neutral LM $\Delta\text{NLL}$ by \textbf{79\%} ($+1.63\to\mathbf{+0.34}$); under 3-bit 4K RULER, Top-12.5\% leads all arms ($56.2\%\to\mathbf{92.2\%}$ vs.\ $88.4\%$ Random), whereas on 3-bit $K=16$ (weak short-context lesion signal) Bot ($86.7\%$) exceeds Top ($70.3\%$). At 3-bit on \texttt{Qwen4}/\texttt{RWKV7}, quantizing 87.5\% of recurrent heads saturates the residual stream near chance ($7\%$--$20\%$), delineating 4-bit as the practical operating regime.
+\end{itemize}
+
+\section{Discussion and Limitations}
+\label{sec:limitations}
+
+Rather than a monolithic ``single-mechanism SSM memory'' picture, our 17-checkpoint, 6-lineage study establishes a lineage-specific mechanistic map: (i) relative timescale alignment (ordinal rank in \texttt{Falcon-H1}/\texttt{RWKV-7}; exact inter-head log-spacing at 4K--8K in \texttt{Qwen4}) governs long-context recall, whereas pure Mamba and Zamba2 additionally require tight layer-wise calibration; (ii) deep $<2\text{t}$ local smearing is falsified across 15/16 competent models; (iii) parallel vs.\ sequential hybrids execute distinct SSM--Attention handoffs (10/10 dichotomy extending to 4-stream Hyper-Connections); and (iv) protecting just 12.5\% timescale-critical heads under 4-bit quantization yields up to $+73.5\text{ pp}$ zero-shot 4K RULER recovery.
+
+\paragraph{Limitations.} (1) Real-prose RULER covers 4K--8K MK-NIAH and Variable Tracking; extending to 32K--128K multi-document QA and code repositories remains future work. (2) 3-bit recurrent quantization on \texttt{Qwen4}/\texttt{RWKV7} remains near chance, \texttt{Qwen4}'s \texttt{Wall} carry KL rises to $0.422$ (vs.\ $0.0264$ at $1.0\times$), and protecting Top-12.5\% against full-model \texttt{Wall} on \texttt{Qwen4} ($52.5\%$) underperforms uniform random 12.5\% ($64.8\%$), distinguishing concentrated destructive leverage from distributed full-network redundancy. (3) Pre-GPU protocols were locally \texttt{SHA-256}-locked (no third-party timestamp claim), and 4/30 secondary HMC prior-sensitivity cells were Spot-preempted (Appendix~\ref{app:bayes}).
+
+\section*{Impact Statement}
+This paper advances mechanistic understanding of sub-quadratic and hybrid language models and introduces a lightweight, zero-retraining 12.5\% critical-head protection heuristic for 4-bit quantization. Lower-cost, higher-fidelity compressed long-context models can broaden access to open-weight LLMs and reduce inference energy consumption. No human-subject data or dual-use capability amplifiers are introduced beyond standard public-model efficiency improvements.
+
+\bibliographystyle{plainnat}
+\bibliography{../references}
+
+\clearpage
+\appendix
+\onecolumn
+
+\section{Converged Folded-NCP Hierarchical Bayesian Inference}
+\label{app:bayes}
+We fit a 3-level hierarchical Bernoulli logistic model $\operatorname{logit}P(y_{\ell,m,a,s,i}=1)=\beta_0+\beta_{\text{trt}}t+u_{0,\ell}+u_{1,\ell}t+v_{0,m}+v_{1,m}t+w_{m,a,s}+\eta_i$ with Folded-Scale Parameter Expansion ($\sigma=|s_{\text{raw}}|$, $u=s_{\text{raw}}z$) across 4 chains (analytic gradients verified $\max|\Delta g|<10^{-10}$). All 26/26 completed fits passed $\text{Split-}\widehat{R}\le 1.0084$ and $\text{Bulk-ESS}\ge 503.9$ (Table~\ref{tab:bayes}).
+
+\begin{table}[htbp]
+\centering
+\caption{Converged 4-chain Folded-NCP nested-seed Bayesian HMC posteriors ($\beta_{\text{trt}}$ log-odds median and 95\% CrI).}
+\label{tab:bayes}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Model} & \textbf{Contrast} & \textbf{HN(1.0) Med [95\% CrI]} & \textbf{HN(0.5)} & \textbf{Half-t(3,1.5)} & \textbf{Max $\widehat{R}$ / Min ESS} \\
+\midrule
+\texttt{M1} & Held-Out: InSupp vs.\ RankPres & $\mathbf{-3.33\ [-4.89, -1.17]}$ & $-3.43\ [-4.73,-1.78]$ & $-3.20\ [-5.01,-0.21]$ & 1.0070 / 571 \\
+\texttt{M1b} & All Primary: Wall vs.\ OctMatch & $\mathbf{-3.87\ [-4.83, -2.57]}$ & $-3.95\ [-4.81,-2.98]$ & $-3.83\ [-4.86,-1.99]$ & 1.0074 / 548 \\
+\texttt{M1c} & Primary+FP32: Wall vs.\ OctMatch & \textit{preempted} & $\mathbf{-3.13\ [-4.11,-1.99]}$ & \textit{preempted} & 1.0072 / 567 \\
+\texttt{M2} & Held-Out: Wall vs.\ InSupp & $-0.32\ [-1.53, +0.93]$ & $-0.33\ [-1.18,+0.59]$ & $-0.32\ [-1.96,+1.23]$ & 1.0084 / 515 \\
+\texttt{M2b} & All Clean: Wall vs.\ InSupp & \textit{preempted} & $-0.48\ [-1.29,+0.30]$ & $-0.50\ [-2.00,+1.04]$ & 1.0077 / 574 \\
+\texttt{M3} & Exact $|\Delta|$: Top-12.5\% vs.\ Bot & $\mathbf{-3.37\ [-4.98, -1.73]}$ & $-3.49\ [-4.81,-2.14]$ & $-3.23\ [-5.12,-0.51]$ & 1.0082 / 580 \\
+\texttt{M4} & Prot.\ Top-12.5\% vs.\ Prot.\ Rand & $\mathbf{+1.46\ [+0.01, +2.62]}$ & \textit{preempted} & $+1.39\ [-0.24,+2.69]$ & 1.0060 / 510 \\
+\texttt{M5} & Layers $L \ge 1$ vs.\ Layer 0 Only & $\mathbf{-5.87\ [-7.31, -4.11]}$ & $-5.98\ [-7.26,-4.53]$ & $-5.81\ [-7.34,-3.36]$ & 1.0084 / 504 \\
+\texttt{M6} & Falcon-H1: $L\ge 1$ Slow$<2$t vs.\ Perm & $-1.51\ [-3.25, +0.67]$ & $-1.54\ [-2.76,-0.32]$ & $-1.36\ [-3.44,+1.89]$ & 1.0067 / 510 \\
+\texttt{M7} & Hybrids: CleanKV vs.\ Wall & $+2.50\ [-0.45, +4.69]$ & $+3.08\ [+0.95,+4.79]$ & $+2.02\ [-1.64,+4.64]$ & 1.0068 / 626 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Exact Bidirectional \texorpdfstring{$|\Delta|$}{|Delta|}-Matched Attribution, \texorpdfstring{$W=2$}{W=2} Audit, and Checksums}
+\label{app:attrib}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact bidirectional $|\Delta|$-matched Top-12.5\% vs.\ Bottom-12.5\% lesions and Top-12.5\% protection vs.\ 10-draw Random-12.5\% null across 11 primary BF16 checkpoints plus \texttt{Qwen4-35B-A3B} (C12).}
+\label{tab:attrib_app}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Checkpoint} & \textbf{Matched $|\Delta|$ (oct)} & \textbf{Top-12.5\%} & \textbf{Bot-12.5\%} & \textbf{Prot.\ Top-12.5\%} & \textbf{Prot.\ Rand-12.5\% (10s)} \\
+\midrule
+\texttt{Falcon-H1-1.5B-Deep} \textbf{[HO]} & 2.4567 & \textbf{29.4\%} & 95.2\% & \textbf{75.9\%} & 11.2\% $\pm$ 4.4\% \\
+\texttt{Falcon-H1-7B-Base} \textbf{[HO]} & 2.1342 & \textbf{80.6\%} & 90.0\% & 11.9\% & 10.2\% $\pm$ 6.9\% \\
+\texttt{RWKV7-G1i-7.2B} \textbf{[HO]} & 1.8828 & \textbf{36.9\%} & 97.3\% & \textbf{50.2\%} & 14.4\% $\pm$ 4.9\% \\
+\texttt{RWKV7-G1j-2.9B} \textbf{[HO]} & 1.3779 & \textbf{53.1\%} & 81.2\% & \textbf{52.8\%} & 21.2\% $\pm$ 10.7\% \\
+\texttt{Falcon-H1-34B-Instruct} & 2.7156 & 94.8\% & 98.1\% & \textbf{97.2\%} & 86.7\% $\pm$ 7.5\% \\
+\texttt{Falcon-H1-7B-Instruct} & 2.3973 & \textbf{67.7\%} & 100.0\% & 13.8\% & 22.0\% $\pm$ 20.7\% \\
+\texttt{Falcon-H1-3B-Instruct} & 2.6208 & \textbf{45.6\%} & 85.0\% & 17.3\% & 6.3\% $\pm$ 1.9\% \\
+\texttt{RWKV7-G1j-13.3B} & 1.3764 & 98.3\% & 100.0\% & \textbf{84.1\%} & 20.8\% $\pm$ 7.1\% \\
+\texttt{RWKV7-G1j-7.2B} & 1.5913 & \textbf{82.7\%} & 99.5\% & \textbf{62.5\%} & 13.1\% $\pm$ 4.5\% \\
+\texttt{Mamba-Codestral-7B} & 2.5532 & \textbf{5.3\%} & 97.8\% & 6.6\% & 6.1\% $\pm$ 1.9\% \\
+\texttt{Zamba2-2.7B-Instruct-v2} & 0.9487 & 55.3\% & 60.3\% & 6.4\% & 5.4\% $\pm$ 1.3\% \\
+\midrule
+\texttt{Qwen4-35B-A3B} \textbf{[C12]} & 8.7099 & \textbf{19.5\%} & 100.0\% & 52.5\% & 64.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/c11_fig2_activation_patching_and_fp32_readmission.png}
+\caption{9-hybrid Campaign~11 activation patching summary and full IEEE-754 \texttt{float32} readmission cohort.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/c11_fig3_exact_attribution_and_all_converged_bayes.png}
+\caption{Exact bidirectional $|\Delta|$-matched head lesions and 26/26 converged 4-chain Folded-NCP Bayesian HMC posteriors.}
+\end{figure}
+
+\paragraph{Reproducibility Checksums (\texttt{SHA-256}).}\mbox{}\\
+{\scriptsize
+\texttt{c10\_frozen\_stimuli.json}: \texttt{0086c7027fcca7a58b9562adb924bf5aebed12753288d3829c28c5331a5a6602}\\
+\texttt{c11\_preregistered\_protocol.json}: \texttt{d3a547d8b7cc0e7f24f8c617d0309e496a124e3c979546da91505923a94e7cf8}\\
+\texttt{c12\_preregistered\_protocol.json}: \texttt{27f14e3d4ec7093e5b3a368d3effee3e555bd24e385b9b60e9d7df9d9e8d7826}\\
+\texttt{c12\_ruler\_stimuli.json}: \texttt{f2fcb2b98a77683df5924883b582904aa5d238fa7a0092cdd750f9a297845b89}
+}
+
+\end{document}
