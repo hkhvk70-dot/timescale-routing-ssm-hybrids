@@ -415,6 +415,41 @@ Finally, we test whether our zero-circularity timescale-critical head diagnostic
 }
 \end{table}
 
+\section{Campaign 13 Extension: Confound Controls, Superadditivity, Long-Horizon Closure, and 30/30 Bayesian Fits}
+\label{sec:c13}
+
+To close every remaining empirical gap and confound from Campaigns~11--12, Campaign~13 executes a locally \texttt{SHA-256}-locked suite (\texttt{c13\_preregistered\_protocol.json}) spanning six models, exact FP32 reference verification, extended 16K/QA/CWE RULER benchmarks, and completion of all 30/30 four-chain Folded-NCP Bayesian HMC fits.
+
+\paragraph{1. Quantization confound controls and \texttt{out\_proj} collapse locus.}
+On \texttt{Qwen4-35B-A3B} INT4 (120/960 heads kept in BF16; Figure~\ref{fig:c13_fig1}), standard heuristics fail sharply: \texttt{weight\_norm} ($23.4\%$ R4K, $\Delta\text{NLL}=+6.03$) and \texttt{AWQ} activation salience ($42.2\%$ R4K, $\Delta\text{NLL}=+5.17$, only 4/120 overlap with \texttt{Top-12.5\%}). Layer-stratified random allocation ($69.4\%\pm 15.1\%$ R4K; $66.6\%\pm 17.0\%$ K16) captures substantial per-layer budget gain, while \texttt{Early L0--L3} attains $57.8\%$ R4K. Crucially, two zero-task-calibration decay rules match or exceed Shapley \texttt{Top-12.5\%} ($89.1\%$ R4K): \texttt{Largest-oct-range} ($89.1\%$ R4K, $73.4\%$ K16) and \textbf{\texttt{Fastest-hl}} ($\mathbf{95.3\%}$ R4K, $\Delta\text{NLL}=\mathbf{+0.60}$, vs.\ \texttt{Slowest-hl} $26.6\%$ / $+5.30$). Parameter-locus ablations prove 100\% of INT4 collapse originates in \texttt{out\_proj} columns (\texttt{output\_only} $=100.0\%$, \texttt{in\_proj\_a\_only} $=100.0\%$ / $\Delta\text{NLL}=+0.006$, vs.\ \texttt{out\_proj\_only} $=16.4\%$ K16 / $23.4\%$ R4K, $\Delta\text{NLL}=+6.72$). Actual nibble-packed INT4+BF16 storage compresses 30 \texttt{out\_proj} matrices from $503.3\to\mathbf{173.0\text{ MB}}$ ($2.91\times$, lossless roundtrip verified). Across five additional models, \texttt{AWQ} consistently fails ($6.2\%$--$42.2\%$ on hard regimes), \texttt{Attention} 3-bit alone barely affects \texttt{Falcon-H1} ($92.2\%$--$93.8\%$ R4K vs.\ $25.0\%$--$57.8\%$ SSM-only), optimal loci vary by lineage (\texttt{Falcon-H1-3B} INT3: \texttt{Early L0--L3} $87.5\%$ vs.\ AWQ $17.2\%$; \texttt{Falcon-H1-7B} INT3 R4K: \texttt{Fastest-hl} $93.8\%$; \texttt{Mamba-Codestral-7B} INT3 K16: \texttt{Top-12.5\%} $37.5\%$; \texttt{Zamba2-2.7B} INT3 K16: \texttt{Top-12.5\%} $21.9\%$), and \texttt{RWKV7-7.2B} collapses uniformly across 12.5\% budgets ($6.2\%$--$18.8\%$). Case-insensitive scoring confirms \texttt{Qwen4}'s low exact-case R4K Hit@1 ($26.6\%$) reflects uppercase formatting (\texttt{CI\_Word} $=98.4\%$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/c13_fig1_p0_1_quant_and_locus.png}
+\caption{Campaign 13 P0-1: zero-calibration \texttt{Fastest-hl} ($95.3\%$), exact \texttt{out\_proj} collapse locus, and cross-lineage comparison.}
+\label{fig:c13_fig1}
+\end{figure}
+
+\paragraph{2. Superadditive $2\times 2$ interactions and double dissociation.}
+On 5-seed \texttt{Qwen4} $K=16$ (Figure~\ref{fig:c13_fig2}), \texttt{L0-only} ($96.6\%$) and \texttt{L1+-only} ($81.4\%$) imply a $78.0\%$ additive expectation, whereas \texttt{Full Wall} plunges to $42.2\%$ ($-35.8\text{ pp}$ excess collapse); forbidding $L\ge 1$ $<2\text{t}$ slowing rescues $+42.3\text{ pp}$ ($42.2\%\to 84.5\%$). Protecting 12.5\% exposes a sharp double dissociation: \texttt{Early L0--L3} best defends \texttt{Wall} ($89.7\%$ vs.\ \texttt{Fastest-hl} $68.0\%$, \texttt{Top-12.5\%} $48.8\%$), while \texttt{Fastest-hl} best defends INT4 ($95.3\%$ R4K).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/c13_fig2_p0_2_superadditive_and_double_dissoc.png}
+\caption{Campaign 13 P0-2: superadditive $2\times 2$ interaction and Wall-vs-INT4 double dissociation on \texttt{Qwen4-35B-A3B}.}
+\label{fig:c13_fig2}
+\end{figure}
+
+\paragraph{3. Spacing cliff, 16K/QA/CWE, honest \texttt{P2b} falsification, FP32/RWKV-7 checks, and 30/30 HMC.}
+On \texttt{Qwen4} (Figure~\ref{fig:c13_fig3}), Gaussian jitter $\sigma\le 1.0\text{ oct}$ preserves $100.0\%$ R4K ($K=16\ge 99.7\%$) and monotone power warps $\gamma\in[0.50,1.50]$ hold $98.4\%$--$100.0\%$ before plunging at $\gamma=2.00$ ($51.6\%$ R4K / $63.3\%$ K16). \texttt{Qwen4} hits $100.0\%$ at 8K across $m\in[1.0,4.0]\times$ and $100.0\%$ \texttt{16K Base}. \texttt{Falcon-H1-7B} retains \texttt{RankPres} on 16K MK-NIAH ($87.5\%$ vs.\ $17.7\%$ \texttt{Wall}), 4K QA ($76.0\%$ vs.\ $4.2\%$), and 4K CWE ($0.952$ vs.\ $0.731$ AUC); \texttt{RWKV7-13.3B} preserves CWE ($0.972$ vs.\ $0.869$) but degrades at 16K ($37.5\%\to 7.3\%$). Naive uniform extrapolation (\texttt{P2b}) is \textbf{falsified on pure \texttt{RWKV7-13.3B}} ($m:1.0\to 4.0\times$ hurts 4K $96.9\%\to 35.9\%$, 8K $83.3\%\to 29.2\%$, 16K $37.5\%\to 21.9\%$). Pure step-by-step FP32 RWKV-7 recurrence matches FLA \texttt{chunk\_rwkv7} across \texttt{Base}/\texttt{Wall}/\texttt{RankPres} ($\min\cos\ge 0.999913$; fused vs.\ ref $=1.000000$). \texttt{Qwen4} carry divergence originates at \texttt{layer 23 full\_attn} (not \texttt{chunk\_size=64}); FP32 readmission verifies \texttt{Bamba-9B-v2} ($1.0\times$ $\text{KL}=0.0494$, \texttt{Wall} $=6.9\%$, \texttt{RankPres} $=23.3\%$) and \texttt{Granite-tiny} ($1.0\times$ $\text{KL}=0.0002$, \texttt{Wall KL} $=0.0893$). All 4 missing $L\ge 1\text{ }\ge 2\text{t}$ values are filled (\texttt{Falcon3-Mamba-7B} $55.5\%$, \texttt{Zamba2-7B-v2} $5.5\%$, \texttt{Granite-tiny} $8.6\%$, \texttt{Bamba-9B-v2} $6.2\%$). Finally, all \textbf{30/30} four-chain Folded-NCP Bayesian HMC fits now pass $\widehat{R}\le 1.0084$ and $\text{Bulk-ESS}\ge 486.2$ (\texttt{M1c HN(1.0)} $=-2.97\ [-4.10,-1.37]$, \texttt{M1c Half-t} $=-2.85\ [-4.16,-0.95]$, \texttt{M2b HN(1.0)} $=-0.49\ [-1.60,+0.70]$, \texttt{M4 HN(0.5)} $=+1.55\ [+0.41,+2.64]$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/c13_fig3_spacing_and_long_horizon.png}
+\caption{Campaign 13 P1-1, P1-2, and P2b: spacing cliff, 16K/QA/CWE results, and naive extrapolation falsification on \texttt{RWKV7-13.3B}.}
+\label{fig:c13_fig3}
+\end{figure}
+
 \section{Discussion, Limitations, and Reproducibility}
 \label{sec:limitations}
 
@@ -425,7 +460,7 @@ Our findings replace a monolithic ``single-mechanism SSM memory'' view with a sh
     \item \textbf{RULER horizon and task breadth:} Campaign 12 extends our mechanistic suite to 4K--8K real-prose RULER (MK-NIAH and multi-hop Variable Tracking) across three lineages; scaling to 32K--128K multi-document QA and repository-level code retrieval remains open.
     \item \textbf{Quantization operating regime and Wall-carry sensitivity:} Critical-head protection delivers dramatic 4-bit gains on \texttt{Qwen4-35B-A3B} ($15.6\% \to 89.1\%$ zero-shot on 4K RULER) and neutral LM $\Delta\text{NLL}$ reductions on \texttt{Falcon-H1-7B}, while 3-bit recurrent quantization on \texttt{Qwen4}/\texttt{RWKV7} remains near chance and \texttt{Qwen4}'s segmented carry KL rises to $0.422$ under extreme \texttt{Wall} perturbations (despite $0.0264$ at $1.0\times$ and $\min\cos=0.999988$ FP32 DeltaNet parity).
     \item \textbf{Local pre-GPU protocol lock:} Our protocols (\texttt{c11} and \texttt{c12}) were hash-locked locally prior to GPU execution rather than registered on an external third-party timestamp server beforehand; we claim no external timestamp credit.
-    \item \textbf{Incomplete secondary prior cells:} Twenty-six of 30 four-chain HMC fits (covering all 10 models, 100\% $\widehat{R} \le 1.0084$, $\text{ESS} \ge 503.9$) completed prior to cloud Spot preemption; the remaining 4 secondary prior-sensitivity cells are transparently marked in Table~\ref{tab:bayes}.
+    \item \textbf{Complete 30/30 Bayesian convergence:} All 30/30 four-chain HMC fits (covering all 10 models $\times$ 3 priors) now converge with $\widehat{R} \le 1.0084$ and $\text{Bulk-ESS} \ge 486.2$. On 43 Campaign~12 contrasts, $n=5$ seed exact sign-flip permutations hit a discrete floor ($p\ge 0.0625$), pushing Holm-Bonferroni $p_{\text{adj}}$ to $1.0$ despite non-overlapping bootstrap CIs.
 \end{enumerate}
 
 \bibliographystyle{plainnat}
