@@ -1,0 +1,42 @@
+{
+  "Bamba-9B-v2": {
+    "carry_1x_n50": {
+      "n_prompts": 50,
+      "top1_agreement": 0.88,
+      "top2_containment": 1.0,
+      "mean_kl": 0.049374,
+      "max_kl": 0.128423,
+      "pass_strict_kl_1e2": false,
+      "pass_primary_kl_5e2": true
+    },
+    "carry_wall_n50": {
+      "n_prompts": 50,
+      "top1_agreement": 0.24,
+      "top2_containment": 0.42,
+      "mean_kl": 0.321171,
+      "max_kl": 0.786912,
+      "pass_strict_kl_1e2": false,
+      "pass_primary_kl_5e2": false
+    }
+  },
+  "granite-4.0-h-tiny": {
+    "carry_1x_n50": {
+      "n_prompts": 50,
+      "top1_agreement": 0.98,
+      "top2_containment": 0.98,
+      "mean_kl": 0.000196,
+      "max_kl": 0.003174,
+      "pass_strict_kl_1e2": true,
+      "pass_primary_kl_5e2": true
+    },
+    "carry_wall_n50": {
+      "n_prompts": 50,
+      "top1_agreement": 0.82,
+      "top2_containment": 0.9,
+      "mean_kl": 0.08928,
+      "max_kl": 0.514164,
+      "pass_strict_kl_1e2": false,
+      "pass_primary_kl_5e2": false
+    }
+  }
+}

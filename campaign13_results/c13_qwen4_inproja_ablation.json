@@ -1,0 +1,94 @@
+{
+  "param_counts": {
+    "out_proj_params": 251658240,
+    "in_proj_a_params": 1966080,
+    "in_proj_a_ratio_pct": 0.775
+  },
+  "base_nll": 2.35241,
+  "arms": {
+    "out_proj_only_in_proj_a_bf16": {
+      "all_quant": {
+        "k16_fcK": 0.16406,
+        "r4k_fcK": 0.23438,
+        "dnll": 6.71653
+      },
+      "protect_fastest_12_5pct": {
+        "k16_fcK": 0.77344,
+        "r4k_fcK": 0.95312,
+        "dnll": 0.56329
+      },
+      "protect_top12_5pct": {
+        "k16_fcK": 0.60938,
+        "r4k_fcK": 0.875,
+        "dnll": 0.91164
+      },
+      "protect_early_L0_L3": {
+        "k16_fcK": 0.35156,
+        "r4k_fcK": 0.48438,
+        "dnll": 0.81578
+      }
+    },
+    "in_proj_a_only_out_proj_bf16": {
+      "all_quant": {
+        "k16_fcK": 1.0,
+        "r4k_fcK": 1.0,
+        "dnll": 0.00629
+      },
+      "protect_fastest_12_5pct": {
+        "k16_fcK": 1.0,
+        "r4k_fcK": 1.0,
+        "dnll": -0.01966
+      },
+      "protect_top12_5pct": {
+        "k16_fcK": 1.0,
+        "r4k_fcK": 1.0,
+        "dnll": -0.00361
+      },
+      "protect_early_L0_L3": {
+        "k16_fcK": 1.0,
+        "r4k_fcK": 1.0,
+        "dnll": 0.00359
+      }
+    },
+    "both_int4": {
+      "all_quant": {
+        "k16_fcK": 0.17188,
+        "r4k_fcK": 0.20312,
+        "dnll": 6.83687
+      },
+      "protect_fastest_12_5pct": {
+        "k16_fcK": 0.78906,
+        "r4k_fcK": 0.95312,
+        "dnll": 0.53807
+      },
+      "protect_top12_5pct": {
+        "k16_fcK": 0.64844,
+        "r4k_fcK": 0.85938,
+        "dnll": 0.9118
+      },
+      "protect_early_L0_L3": {
+        "k16_fcK": 0.47656,
+        "r4k_fcK": 0.53125,
+        "dnll": 0.81962
+      }
+    }
+  },
+  "int3_out_proj_only_bf16_in_proj_a": {
+    "all_quant": {
+      "k16_fcK": 0.03906,
+      "r4k_fcK": 0.1875,
+      "dnll": 10.91913
+    },
+    "protect_fastest_12_5pct": {
+      "k16_fcK": 0.20312,
+      "r4k_fcK": 0.23438,
+      "dnll": 2.5286
+    },
+    "protect_top12_5pct": {
+      "k16_fcK": 0.03906,
+      "r4k_fcK": 0.17188,
+      "dnll": 6.82296
+    }
+  },
+  "elapsed_sec": 613.1
+}

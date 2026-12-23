@@ -1,0 +1,190 @@
+{
+  "repo_id": "fla-hub/RWKV7-G1j-7.2B-20260831",
+  "n_prompts": 16,
+  "sampled_layers": [
+    0,
+    16,
+    31
+  ],
+  "conditions": {
+    "base": {
+      "hooked_fn": "chunk_rwkv7",
+      "layers": {
+        "0": {
+          "mean_cos": 0.999998,
+          "min_cos": 0.999998,
+          "mean_rel_l2": 0.001939,
+          "w_mean": -0.1362,
+          "w_std": 0.19542,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        },
+        "16": {
+          "mean_cos": 0.999997,
+          "min_cos": 0.999997,
+          "mean_rel_l2": 0.002344,
+          "w_mean": -0.11828,
+          "w_std": 0.1753,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        },
+        "31": {
+          "mean_cos": 0.999972,
+          "min_cos": 0.999913,
+          "mean_rel_l2": 0.007286,
+          "w_mean": -0.30006,
+          "w_std": 0.21157,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        }
+      }
+    },
+    "wall_s42": {
+      "hooked_fn": "chunk_rwkv7",
+      "layers": {
+        "0": {
+          "mean_cos": 0.999998,
+          "min_cos": 0.999998,
+          "mean_rel_l2": 0.002006,
+          "w_mean": -0.10452,
+          "w_std": 0.17124,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        },
+        "16": {
+          "mean_cos": 0.999996,
+          "min_cos": 0.999995,
+          "mean_rel_l2": 0.002955,
+          "w_mean": -0.11096,
+          "w_std": 0.16858,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        },
+        "31": {
+          "mean_cos": 0.99999,
+          "min_cos": 0.999981,
+          "mean_rel_l2": 0.004448,
+          "w_mean": -0.27894,
+          "w_std": 0.20048,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        }
+      }
+    },
+    "rankpres_s42": {
+      "hooked_fn": "chunk_rwkv7",
+      "layers": {
+        "0": {
+          "mean_cos": 0.999998,
+          "min_cos": 0.999998,
+          "mean_rel_l2": 0.001979,
+          "w_mean": -0.20679,
+          "w_std": 0.2473,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        },
+        "16": {
+          "mean_cos": 0.999997,
+          "min_cos": 0.999997,
+          "mean_rel_l2": 0.002287,
+          "w_mean": -0.1998,
+          "w_std": 0.23045,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        },
+        "31": {
+          "mean_cos": 0.999989,
+          "min_cos": 0.999973,
+          "mean_rel_l2": 0.004746,
+          "w_mean": -0.39351,
+          "w_std": 0.23187,
+          "shape": [
+            16,
+            64,
+            64,
+            64
+          ]
+        }
+      }
+    }
+  },
+  "attn0_attrs": [
+    "T_destination",
+    "a_lora",
+    "a_low_rank_dim",
+    "add_module",
+    "apply",
+    "bfloat16",
+    "buffers",
+    "call_super_init",
+    "children",
+    "compile",
+    "cpu",
+    "cuda",
+    "decay_low_rank_dim",
+    "double",
+    "dump_patches",
+    "eval",
+    "extra_repr",
+    "float",
+    "forward",
+    "fuse_norm",
+    "g_lora",
+    "g_norm",
+    "gate_low_rank_dim",
+    "get_buffer",
+    "get_extra_state",
+    "get_parameter",
+    "get_submodule",
+    "half",
+    "head_dim",
+    "head_v_dim",
+    "hidden_size",
+    "ipu",
+    "k_a",
+    "k_k",
+    "k_proj",
+    "key_dim",
+    "layer_idx",
+    "load_state_dict",
+    "mode",
+    "modules"
+  ],
+  "synthetic_kernel_check": {
+    "cos_ref_vs_fused_rec_fp32": 1.0,
+    "cos_ref_vs_chunk_bf16": 0.999992,
+    "cos_fused_rec_vs_chunk": 0.999992
+  }
+}

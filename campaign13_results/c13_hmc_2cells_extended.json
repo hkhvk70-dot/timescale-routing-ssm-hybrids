@@ -1,0 +1,28 @@
+{
+  "BayesC11_M2b_AllClean_Wall_vs_InSupport": {
+    "half_normal_1.0": {
+      "posterior_median": -0.4948,
+      "cri95": [
+        -1.6044,
+        0.6995
+      ],
+      "max_split_rhat": 1.0059,
+      "min_bulk_ess": 486.2,
+      "all_pass_1_01_400": true,
+      "elapsed_sec": 4752.2
+    }
+  },
+  "BayesC11_M1c_AllPrimaryPlusFP32Readmit_Wall_vs_OctMatched": {
+    "half_student_t3_1.5": {
+      "posterior_median": -2.8523,
+      "cri95": [
+        -4.1585,
+        -0.9476
+      ],
+      "max_split_rhat": 1.0083,
+      "min_bulk_ess": 629.9,
+      "all_pass_1_01_400": true,
+      "elapsed_sec": 7333.8
+    }
+  }
+}
