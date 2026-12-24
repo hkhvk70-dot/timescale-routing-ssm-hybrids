@@ -63,7 +63,7 @@ Modern sub-quadratic language models---including selective state-space models (M
 \textbf{(2)} Deep-layer ($L\ge 1$) local fast-head ($<2\text{t}$) smearing is falsified across 15/16 competent models ($86.1\%$--$100.0\%$).
 \textbf{(3)} Double-sided causal activation patching uncovers a clean 10/10 parallel-vs-sequential hybrid dichotomy: clean Attention $K,V$ rescues 5/5 parallel hybrids ($+79.1\text{ pp}$ on pure pretrained \texttt{Falcon-H1-7B-Base}), whereas all 5/5 sequential hybrids---including 4-stream Hyper-Connection \texttt{Qwen4-35B-A3B}---suffer filler/query readout overwriting (\texttt{SSMFilQ} rescues $100.0\%$ on \texttt{Qwen4} $K=16$ and $97.9\%$ on 4K RULER).
 \textbf{(4)} Real 4K/8K RULER sharpens the invariance hierarchy: parallel \texttt{Falcon-H1} requires only ordinal rank order ($89.6\%$--$92.5\%$ vs.\ $10.0\%$--$12.8\%$ \texttt{Wall}), whereas \texttt{Qwen4} requires exact ratio-preserving spacing (\texttt{Uniform 4x} $= 100.0\%$ at 8K vs.\ \texttt{RankPres} $= 11.7\%$).
-\textbf{(5)} Exact bidirectional $|\Delta|$-matched head lesions separate Top-12.5\% from Bottom-12.5\% heads by up to $80.5\text{ pp}$ on \texttt{Qwen4-35B-A3B} ($19.5\%$ vs.\ $100.0\%$). Campaign~13 stress-tests this discovery across six models with strict confound controls (\texttt{AWQ}, weight norm, early \texttt{L0--L3}, layer-stratified random, and zero-calibration \texttt{Fastest-hl}): standard \texttt{AWQ} fails consistently ($6.2\%$--$42.2\%$ on hard settings), parameter-locus ablations prove 100\% of INT4 collapse arises from \texttt{out\_proj} columns (not \texttt{in\_proj\_a} or activations), and zero-calibration \texttt{Fastest-12.5\%} achieves $\mathbf{95.3\%}$ on 4K RULER on \texttt{Qwen4} ($-91\%$ $\Delta\text{NLL}$), while revealing lineage-specific optima and an honest double dissociation with \texttt{Wall} scrambling (\texttt{Early L0--L3} $=89.7\%$). All \textbf{30/30} 4-chain Folded-NCP Bayesian HMC fits converge ($\widehat{R}\le 1.0084$, $\text{Bulk-ESS}\ge 486.2$).
+\textbf{(5)} Exact bidirectional $|\Delta|$-matched head lesions separate Top-12.5\% from Bottom-12.5\% heads by up to $80.5\text{ pp}$ on \texttt{Qwen4-35B-A3B} ($19.5\%$ vs.\ $100.0\%$). Campaigns~13--14 stress-test low-bit compression across four lineages with strict confound controls and industry-standard quantizers: coarse \texttt{per\_head\_sym} 4-bit collapse (\texttt{out\_proj} only, rescued to $95.3\%$ by zero-calibration \texttt{Fastest-12.5\%}) stems from a $19.3\times$ superadditive heavy-tail cascade triggered by the fastest octile (\texttt{O1}, $\tau<0.78\text{t}$) and \textbf{vanishes under industry-standard \texttt{g128\_asym}} across all 4/4 lineages at 4-bit (and \texttt{Falcon-H1-7B} 3-bit; \texttt{GPTQ} $\Delta\text{NLL}\le +0.001$). At extreme \texttt{g128} \textbf{2-bit}, static heavy-tail rules (\texttt{Kurt12}/\texttt{Crest12}) dominate 3/4 architectures (slashing \texttt{Falcon-H1} $\Delta\text{NLL}$ by $93\%$ and \texttt{RWKV7-7.2B} by $39.5\times$ to $94.5\%/50.0\%$), whereas \texttt{Qwen4-35B-A3B} uniquely favors decay clock \texttt{Fast12} ($-51.4\%$ vs.\ $-12\%$ for \texttt{Kurt12}/\texttt{Crest12}); meanwhile short-passage \texttt{AWQ}/\texttt{GPTQ} improves neutral $\Delta\text{NLL}$ while degrading 4K RULER on \texttt{Mamba-Codestral-7B} ($65.6\%\to 18.8\%/37.5\%$), rescued by \texttt{Slow12} ($50.0\%/45.3\%$). Training-free frequency-split YaRN on \texttt{RWKV7-13.3B} fails to clear the $+6\text{ pp}$ 16K gate (max $40.6\%$ vs.\ $37.5\%$ base). All \textbf{30/30} 4-chain Folded-NCP Bayesian HMC fits converge ($\widehat{R}\le 1.0084$, $\text{Bulk-ESS}\ge 486.2$).
 \end{quote}
 \vspace{6pt}
 }]
@@ -80,7 +80,7 @@ Across \textbf{17 open-weight checkpoints} ($1.2\text{B}$--$35\text{B}$) spannin
     \item \textbf{Relative clocks over absolute scale across six lineages:} Uniform coherent scaling ($0.25\times$--$8\times$) preserves $99.2\%$--$100.0\%$ recall on \texttt{Qwen4-35B-A3B}, while scrambling relative clocks collapses recall across all six lineages; full IEEE-754 \texttt{float32} readmission separates genuine calibration sensitivity (pure Mamba, Zamba2) from \texttt{bfloat16} drift.
     \item \textbf{Falsification of deep $<2$-token smearing \& 10/10 hybrid activation patching:} Matched-octave slowing of $L\ge 1$ $<2\text{t}$ heads leaves 15/16 competent models intact ($86.1\%$--$100.0\%$). Double-sided causal patching \citep{meng2022locating,heimersheim2024use} cleanly separates parallel hybrids (clean $K,V$ rescues 5/5, including $+79.1\text{ pp}$ on pure pretrained \texttt{Falcon-H1-7B-Base}) from sequential hybrids (5/5 suffer filler/query overwriting, even with 4-stream Hyper-Connections in \texttt{Qwen4-35B-A3B}).
     \item \textbf{Real 4K/8K RULER validation \citep{hsieh2024ruler}:} Across 4,200--8,600 token real-prose MK-NIAH and multi-hop Variable Tracking, \texttt{Wall} collapses all three tested lineages by $-60.9$ to $-87.9\text{ pp}$, revealing a sharp split between ordinal rank invariance (\texttt{Falcon-H1}: $89.6\%$--$92.5\%$) and exact ratio-spacing invariance (\texttt{Qwen4}: $100.0\%$ at \texttt{Uniform 4x} vs.\ $11.7\%$ \texttt{RankPres}).
-    \item \textbf{Constructive 4-bit quantization payoff (zero circularity):} Protecting only the Top-12.5\% timescale-critical heads---discovered on $N=32$ short ($\sim 400$-token) synthetic episodes---in BF16 under 4-bit quantization transfers zero-shot to 10$\times$ longer real 4K RULER on \texttt{Qwen4-35B-A3B} ($15.6\% \to \mathbf{89.1\%}$, $+51.9\text{ pp}$ over matched random protection) and cuts neutral LM $\Delta\text{NLL}$ by $79\%$--$85\%$, while transparently delineating 3-bit floor boundaries.
+    \item \textbf{Granularity-aware quantization audit \& 4-lineage INT2 atlas (zero circularity):} We separate coarse \texttt{per\_head\_sym} 4-bit collapse ($15.6\%\to\mathbf{89.1\%}$--$95.3\%$ on \texttt{Qwen4} 4K RULER; $19.3\times$ superadditive \texttt{O1} outlier cascade) from industry-standard \texttt{g128\_asym} (lossless on 4/4 lineages at 4-bit, \texttt{Falcon-H1} at 3-bit, and real \texttt{MMLU}/\texttt{ARC-C}/\texttt{GSM8K}), then map extreme \texttt{g128} 2-bit across all four lineages---uncovering static \texttt{Kurt12}/\texttt{Crest12} dominance on 3/4 models, unique \texttt{Fast12} dominance on \texttt{Qwen4}, and a short-calibration \texttt{AWQ}/\texttt{GPTQ} 4K retrieval trap.
 \end{itemize}
 
 \section{Methodology, Purity Gates, and Cohort}
@@ -330,15 +330,98 @@ On \texttt{Qwen4} (Figure~\ref{fig:c13_fig3}A), Gaussian log-ratio jitter up to 
 \label{fig:c13_fig3}
 \end{figure*}
 
+\section{Campaign 14: Industry-Standard Quantization Audit, 4-Lineage INT2 Atlas, and Frequency-Split YaRN}
+\label{sec:c14}
+
+A rigorous self-audit (Campaign~14, \texttt{SHA-256}-locked prior to GPU execution) directly challenges whether the coarse \texttt{per\_head\_sym} INT4/INT3 collapses in Sections~\ref{sec:quant}--\ref{sec:c13} persist under industry-standard quantization, tests selective frequency-split YaRN on \texttt{RWKV7-13.3B}, and completes a fully symmetric 4-lineage \texttt{g128\_asym} INT2 protection atlas.
+
+\paragraph{1. Honest correction: coarse \texttt{per\_head\_sym} collapse vanishes under industry \texttt{g128\_asym}.}
+In Sections~\ref{sec:quant}--\ref{sec:c13}, \texttt{per\_head\_sym} used a single scale factor per entire $[d_{\text{out}}, d_v]$ head slice (e.g., $2048\times 128$ in \texttt{Qwen4}). Table~\ref{tab:c14_a1} and Figure~\ref{fig:c14_fig1}B show that replacing this with standard row-wise asymmetric \texttt{g128\_asym} (\texttt{uint4/3} + scale + zero-point per 128 weights) eliminates catastrophic collapse across \textbf{all 4/4 lineages}: 4-bit \texttt{Qwen4-35B-A3B} ($\Delta\text{NLL}=+6.72\to -0.001$, $100\%/100\%$), \texttt{RWKV7-7.2B} ($+8.97\to +0.036$, $248\times$ reduction), \texttt{Mamba-Codestral-7B} ($+0.53\to +0.006$), and 3-bit \texttt{Falcon-H1-7B} ($+2.56\to +0.040$, $100\%/98.4\%$). Cholesky \texttt{GPTQ g128} achieves near-zero $\Delta\text{NLL}$ everywhere ($-0.011$ to $+0.001$). On \texttt{Qwen4} public benchmarks (\texttt{MMLU=120}, \texttt{ARC-C=80}, \texttt{GSM8K=32} with \texttt{max\_new=160} truncation), 4-bit \texttt{g128\_all} ($79.2\%/95.0\%/40.6\%$) and \texttt{GPTQ+Fast12} ($80.8\%/96.3\%/34.4\%$) match or exceed BF16 base ($77.5\%/93.8\%/25.0\%$). Notably, 128-wide \texttt{QuaRot}-style Walsh-Hadamard rotation \emph{harms} \texttt{RWKV7-7.2B} at 4-bit ($+0.171$ vs.\ $+0.036$, $4.7\times$ worse); a follow-up $H_{64}$ vs.\ $H_{128}$ check confirms cross-head mixing accounts for the 4-bit gap (\texttt{had64\_g64} $=+0.043$ vs.\ \texttt{g64} $=+0.040$), whereas at 3-bit/2-bit even intra-head $H_{64}$ degrades \texttt{RWKV-7} ($b=3$: $+0.511$ vs.\ $+0.187$; $b=2$: $+7.04$ vs.\ $+5.16$).
+
+\begin{table}[t]
+\centering
+\caption{Campaign~14 A1 granularity reality check across four lineages: coarse \texttt{per\_head\_sym} vs.\ industry-standard \texttt{g128\_asym}, \texttt{QuaRot}-style Hadamard \texttt{g128}, grid-searched \texttt{AWQ g128}, and Cholesky \texttt{GPTQ g128} ($\Delta\text{NLL}$ [K16\% / R4K\%]).}
+\label{tab:c14_a1}
+\scriptsize
+\setlength{\tabcolsep}{2.1pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Model (Bits)} & \textbf{per\_head} & \textbf{g128\_asym} & \textbf{QuaRot} & \textbf{AWQ} & \textbf{GPTQ} \\
+\midrule
+\texttt{Qwen4-35B} (4b) & $+6.72$ (19/23) & $\mathbf{-0.001}$ (100/100) & $-0.017$ & $+0.001$ & $\mathbf{-0.011}$ \\
+\texttt{RWKV7-7.2B} (4b) & $+8.97$ (4/11) & $+0.036$ (98/48) & $+0.171$ & $+0.015$ & $\mathbf{-0.002}$ \\
+\texttt{Codestral-7B} (4b) & $+0.53$ (98/55) & $+0.006$ (99/94) & $+0.001$ & $+0.009$ & $\mathbf{-0.001}$ \\
+\texttt{Falcon-H1-7B} (3b) & $+2.56$ (34/61) & $+0.040$ (100/98) & $+0.056$ & $+0.027$ & $\mathbf{+0.001}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{../figures/c14_fig1_a5_yarn_and_granularity.png}
+\caption{\textbf{Campaign 14 A5 and A1:} \textbf{Left.} Training-free frequency-split YaRN on \texttt{RWKV7-G1j-13.3B}: no arm clears the pre-registered $+6\text{ pp}$ R16K gate (best: \texttt{yarn\_ramp\_8\_256\_2x}, $40.6\%$ vs.\ $37.5\%$ base; negative control $<2\text{t}$ also hits $40.6\%$), and $4\times$--$8\times$ slow-head stretching collapses R8K/R16K despite $\Delta\text{NLL}\approx 0$. \textbf{Right.} Granularity reality check across all four lineages: coarse \texttt{per\_head\_sym} collapse disappears under industry \texttt{g128\_asym} and \texttt{GPTQ g128}.}
+\label{fig:c14_fig1}
+\end{figure*}
+
+\paragraph{2. Qwen4 8-octile U-shape and $19.3\times$ superadditive cascade.}
+Partitioning all 960 \texttt{Qwen4} DeltaNet heads into eight equal 120-head timescale octiles (Figure~\ref{fig:c14_fig2}) reveals sharp U-shaped heavy-tail extremes: \texttt{O1} ($\tau\in[0.03,0.78]\text{t}$) carries peak excess kurtosis ($26.2$, max $346.4$) and crest factor ($32.1$), while \texttt{O8} ($\tau>1{,}732\text{t}$) carries peak activation magnitude ($0.179$). Under \texttt{per\_head\_sym} 4-bit, the sum of all eight \emph{quantize-only} octile penalties is just $+0.348$ (\texttt{O1} $=+0.177$, \texttt{O8} $=+0.113$), yet quantizing all eight jointly yields $+6.717$---a $\mathbf{19.3\times}$ \textbf{superadditive cascade}. Protecting \texttt{O1} alone rescues R4K to $95.3\%$ ($\Delta\text{NLL}=+0.563$), while protecting any middle octile \texttt{O3--O6} fails completely ($+6.50$ to $+6.68$). At this coarse granularity, static zero-calibration \texttt{Kurt12} ($+0.549$, K16 $87.5\%$/R4K $89.1\%$), \texttt{Crest12} ($+0.621$), and calibrated \texttt{Hess12} ($+0.559$, R4K $96.9\%$) match \texttt{Fast12} ($+0.563$), whereas \texttt{Frob12} fails ($+6.152$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{../figures/c14_fig2_qwen4_octile_cascade.png}
+\caption{\textbf{Qwen4-35B-A3B 8-Octile Anatomy (120 heads/bin):} \textbf{Left.} U-shaped weight kurtosis, crest factor, and activation magnitude peaking in \texttt{O1} ($<0.78\text{t}$) and \texttt{O8} ($>1.7\text{K}\text{t}$). \textbf{Right.} Under coarse \texttt{per\_head\_sym} INT4, single-octile penalties sum to $+0.348$ versus $+6.717$ jointly ($19.3\times$ superadditive gap), yet protecting \texttt{O1} alone rescues R4K to $95.3\%$.}
+\label{fig:c14_fig2}
+\end{figure*}
+
+\paragraph{3. Complete 4-lineage \texttt{g128} INT2 atlas and short-calibration \texttt{AWQ}/\texttt{GPTQ} R4K trap.}
+Campaigns~14B--14D push industry \texttt{g128\_asym} to \textbf{2-bit} across all four lineages with symmetric 12.5\% BF16 baselines (Table~\ref{tab:c14_atlas}, Figure~\ref{fig:c14_fig4}). Three sharp, non-obvious findings emerge:
+\begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Static heavy-tail rules win 3/4 architectures:} Zero-calibration \texttt{Kurt12} and \texttt{Crest12} dominate \texttt{Falcon-H1-7B} ($+0.026/+0.053$ vs.\ $+0.398$, matching \texttt{GPTQ} $+0.023$), \texttt{Mamba-Codestral-7B} (\texttt{Kurt12} $+0.229$, K16 $100\%$/R4K $73.4\%$, near calibrated \texttt{Hess12} $+0.193$), and \texttt{RWKV7-7.2B} (\texttt{Crest12} $+0.139$, $94.5\%/50.0\%$; \texttt{Kurt12} $+0.161$, $95.3\%/43.8\%$---$39.5\times$ below \texttt{All} $+5.491$ and outperforming both \texttt{Slow12} $+0.356$ and \texttt{Hess12} $+5.254$, while random seeds swing wildly from $9.4\%$ to $69.5\%$). On \texttt{RWKV7-7.2B}, \texttt{Slow12} still outperforms \texttt{Fast12} overwhelmingly at both 3-bit (R4K $51.6\%$ vs.\ $15.6\%$, K16 $96.1\%$ vs.\ $77.3\%$) and 2-bit (K16 $74.2\%$ vs.\ $8.6\%$, $\Delta\text{NLL}$ $+0.356$ vs.\ $+5.205$).
+    \item \textbf{Unique dynamical exception on \texttt{Qwen4-35B-A3B}:} At \texttt{g128} 2-bit, static \texttt{Kurt12} ($+0.216$) and \texttt{Crest12} ($+0.214$) stall near \texttt{Slow12} ($+0.210$) and \texttt{Rand} ($+0.250$), whereas zero-calibration decay clock \textbf{\texttt{Fast12}} slashes $\Delta\text{NLL}$ by $\mathbf{51.4\%}$ ($+0.244\to +0.119$), closely matching calibrated \texttt{Hess12} ($+0.109$)---confirming true timescale fragility beyond static outliers in Gated DeltaNet (note: under 2-bit \texttt{QuaRot}, \texttt{Fast12} loses this edge: $+0.214$ vs.\ \texttt{Slow12} $+0.145$).
+    \item \textbf{Short-calibration \texttt{AWQ}/\texttt{GPTQ} 4K retrieval trap:} Calibrated on 12 short ($\le 256$-token) neutral passages, 2-bit \texttt{AWQ} and \texttt{GPTQ} on \texttt{Mamba-Codestral-7B} yield far better neutral $\Delta\text{NLL}$ ($+0.178/+0.013$ vs.\ \texttt{g128\_all} $+0.397$) \emph{yet collapse 4K RULER} ($65.6\%\to \mathbf{18.8\%/37.5\%}$). Protecting \texttt{Slow12} restores \texttt{AWQ} to $50.0\%$ ($+31.2\text{ pp}$) and \texttt{GPTQ} to $45.3\%$ ($\Delta\text{NLL}=+0.001$); on \texttt{RWKV7-7.2B} 2-bit, \texttt{Slow12} similarly lifts \texttt{AWQ} R4K ($18.8\%\to 46.9\%$) and \texttt{GPTQ} ($31.2\%\to 43.8\%$, K16 $81.2\%\to 90.6\%$).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Complete 4-lineage \texttt{g128\_asym} INT2 atlas (12.5\% BF16 head protection; $\Delta\text{NLL}$ [K16\% / R4K\%]). \texttt{Rand} is 1 seed (\texttt{s42}) on \texttt{Qwen4} and 2-seed mean (\texttt{s42/s123}) on the other three models (note \texttt{RWKV7} \texttt{s42}: $+5.24$ [9/8] vs.\ \texttt{s123}: $+0.35$ [70/14]). \texttt{AWQ+S} = \texttt{AWQ}+\texttt{Slow12}; \texttt{GPTQ+C} = \texttt{GPTQ}+\texttt{Fast12} (\texttt{Qwen4}) or +\texttt{Slow12} (others).}
+\label{tab:c14_atlas}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{All} & \textbf{Rand} & \textbf{Early} & \textbf{Fast12} & \textbf{Slow12} & \textbf{Kurt12} & \textbf{Crest12} & \textbf{Hess12} & \textbf{AWQ} & \textbf{AWQ+S} & \textbf{GPTQ / +C} \\
+\midrule
+\texttt{Qwen4-35B} & $+0.244$ (100/100) & $+0.250$ & $+0.224$ & $\mathbf{+0.119}$ (100/100) & $+0.210$ & $+0.216$ & $+0.214$ & $\mathbf{+0.109}$ & $+0.186$ (100/92) & --- & $-0.014$ / $-0.009$ \\
+\texttt{Falcon-H1-7B} & $+0.398$ (100/98) & $+0.258$ & $+0.425$ & $+0.105$ & $+0.323$ & $\mathbf{+0.026}$ (100/100) & $\mathbf{+0.053}$ (100/100) & $+0.105$ & $+0.046$ (97/98) & $+0.038$ & $+0.023$ / $+0.021$ \\
+\texttt{Codestral-7B} & $+0.397$ (98/66) & $+0.308$ & $+0.322$ & $+0.294$ & $+0.366$ & $\mathbf{+0.229}$ (100/73) & $+0.283$ & $\mathbf{+0.193}$ (98/69) & $+0.178$ (87/\textbf{19}) & $+0.158$ (99/\textbf{50}) & $+0.013$ (94/\textbf{38}) / $+0.001$ (45) \\
+\texttt{RWKV7-7.2B} & $+5.491$ (9/12) & $+2.792$ & $+0.330$ & $+5.205$ (9/11) & $+0.356$ (74/19) & $\mathbf{+0.161}$ (95/44) & $\mathbf{+0.139}$ (94/50) & $+5.254$ (12/12) & $+0.208$ (28/19) & $+0.177$ (87/\textbf{47}) & $+0.067$ (81/31) / $+0.036$ (91/\textbf{44}) \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{../figures/c14_fig4_4lineage_b2_atlas.png}
+\caption{\textbf{Campaign 14D Complete 4-Lineage \texttt{g128} INT2 Atlas:} Static heavy-tail rules (\texttt{Kurt12}/\texttt{Crest12}) dominate \texttt{Falcon-H1-7B}, \texttt{Mamba-Codestral-7B}, and \texttt{RWKV7-7.2B} (log scale, $39.5\times$ reduction), while \texttt{Qwen4-35B-A3B} uniquely favors decay clock \texttt{Fast12} ($-51.4\%$). Bottom-left highlights the short-calibration \texttt{AWQ}/\texttt{GPTQ} 4K RULER trap on \texttt{Codestral-7B} (\texttt{AWQ} $18.8\%\to 50.0\%$ with \texttt{Slow12}).}
+\label{fig:c14_fig4}
+\end{figure*}
+
+\paragraph{4. Negative boundary: A5 training-free frequency-split YaRN on \texttt{RWKV7-13.3B}.}
+Testing 24 arms freezing fast heads while stretching only medium/slow heads (hard cutoffs $\ge 2\text{t}/\ge 8\text{t}/\ge 32\text{t}$, slowest $25\%/12.5\%$, smooth YaRN log-ramps $2\text{t}\to 128\text{t}$ and $8\text{t}\to 256\text{t}$, plus $<2\text{t}$ negative controls; runtime sign parity $0.00\text{e+}00$), \textbf{no arm clears the pre-registered $+6\text{ pp}$ R16K gate} (Figure~\ref{fig:c14_fig1}A; conditional R32K not triggered). Best overall is \texttt{yarn\_ramp\_8\_256\_2x} (R4K $96.9\%$, R8K $87.5\%$ [$+4.2\text{ pp}$], R16K $40.6\%$ [$+3.1\text{ pp}$], $\Delta\text{NLL}=-0.0016$), while negative control $<2\text{t}$-only $2\times$ also hits $40.6\%$ R16K (though dropping R8K to $79.2\%$). Crucially, $4\times$--$8\times$ slowing of the slowest $12.5\%$--$25\%$ heads leaves neutral $\Delta\text{NLL}\le +0.0037$ yet collapses R8K ($12.5\%$--$27.1\%$) and R16K ($12.5\%$--$18.8\%$), falsifying pure inference-time slow-head stretching as a cure for RWKV-7 long-range retrieval.
+
 \section{Discussion and Limitations}
 \label{sec:limitations}
 
-Rather than a monolithic ``single-mechanism SSM memory'' picture, our 17-checkpoint, 6-lineage study establishes a lineage-specific mechanistic map: (i) relative timescale alignment (ordinal rank in \texttt{Falcon-H1}/\texttt{RWKV-7}; exact inter-head log-spacing at 4K--8K in \texttt{Qwen4}) governs long-context recall, whereas pure Mamba and Zamba2 additionally require tight layer-wise calibration; (ii) deep $<2\text{t}$ local smearing is falsified across 15/16 competent models; (iii) parallel vs.\ sequential hybrids execute distinct SSM--Attention handoffs (10/10 dichotomy extending to 4-stream Hyper-Connections); and (iv) protecting just 12.5\% timescale-critical heads under 4-bit quantization yields up to $+73.5\text{ pp}$ zero-shot 4K RULER recovery.
+Rather than a monolithic ``single-mechanism SSM memory'' picture, our 17-checkpoint, 6-lineage study establishes a lineage-specific mechanistic map: (i) relative timescale alignment (ordinal rank in \texttt{Falcon-H1}/\texttt{RWKV-7}; exact inter-head log-spacing at 4K--8K in \texttt{Qwen4}) governs long-context recall, whereas pure Mamba and Zamba2 additionally require tight layer-wise calibration; (ii) deep $<2\text{t}$ local smearing is falsified across 15/16 competent models; (iii) parallel vs.\ sequential hybrids execute distinct SSM--Attention handoffs (10/10 dichotomy extending to 4-stream Hyper-Connections); and (iv) our Campaign~14 audit cleanly scopes low-bit deployment---coarse \texttt{per\_head\_sym} collapse disappears under industry \texttt{g128\_asym} at 4-bit (and 3-bit \texttt{Falcon-H1}), while extreme 2-bit reveals static heavy-tail dominance on 3/4 lineages, unique \texttt{Fast12} timescale fragility on \texttt{Qwen4}, and a short-calibration \texttt{AWQ}/\texttt{GPTQ} 4K retrieval trap mitigated by \texttt{Slow12}.
 
-\paragraph{Limitations.} (1) On 43 Campaign~12 contrasts, $n=5$ seed exact sign-flip permutation hits a discrete floor ($p\ge 0.0625$), pushing Holm-Bonferroni $p_{\text{adj}}$ to $1.0$ despite non-overlapping bootstrap CIs (e.g., \texttt{Falcon-H1} 4K \texttt{RankPres} vs.\ \texttt{Wall} $=+79.7\text{ pp}$ $[72.5, 85.0]$); future work should expand to 10+ seeds on 16K/32K. (2) Naive uniform \texttt{P2b} stretching fails on pure \texttt{RWKV7-13.3B} (selective slow-band-only stretching remains untested), and \texttt{RWKV7-7.2B} collapses under all 12.5\%-budget INT4/INT3 policies. (3) \texttt{Qwen4}'s \texttt{Wall} carry KL ($0.422$) originates at \texttt{layer 23 full\_attn}, and \texttt{Granite-tiny} retains residual FP32 \texttt{Wall KL} $=0.0893$. (4) Pre-GPU protocols are locally \texttt{SHA-256}-locked (no third-party timestamp claim). All \textbf{30/30} 4-chain Folded-NCP Bayesian HMC fits now converge ($\widehat{R}\le 1.0084$, $\text{Bulk-ESS}\ge 486.2$; Appendix~\ref{app:bayes}).
+\paragraph{Limitations.} (1) On 43 Campaign~12 contrasts, $n=5$ seed exact sign-flip permutation hits a discrete floor ($p\ge 0.0625$), pushing Holm-Bonferroni $p_{\text{adj}}$ to $1.0$ despite non-overlapping bootstrap CIs (e.g., \texttt{Falcon-H1} 4K \texttt{RankPres} vs.\ \texttt{Wall} $=+79.7\text{ pp}$ $[72.5, 85.0]$); future work should expand to 10+ seeds on 16K/32K. (2) Campaign~14 A5 falsifies training-free frequency-split YaRN on \texttt{RWKV7-13.3B} (retaining the R16K boundary at $40.6\%$ vs.\ $37.5\%$ base), indicating retraining or long-context fine-tuning is needed. (3) In \texttt{C14D}, random 12.5\% protection exhibits extreme variance on 2-bit \texttt{RWKV7-7.2B} ($9.4\%$ vs.\ $69.5\%$ across two seeds), and \texttt{AWQ}/\texttt{GPTQ} used 12 short ($\le 256$-token) passages---evaluating long-context calibration corpora is a direct next step. (4) \texttt{Qwen4}'s \texttt{Wall} carry KL ($0.422$) originates at \texttt{layer 23 full\_attn}, and \texttt{Granite-tiny} retains residual FP32 \texttt{Wall KL} $=0.0893$. (5) Pre-GPU protocols are locally \texttt{SHA-256}-locked (no third-party timestamp claim). All \textbf{30/30} 4-chain Folded-NCP Bayesian HMC fits converge ($\widehat{R}\le 1.0084$, $\text{Bulk-ESS}\ge 486.2$; Appendix~\ref{app:bayes}).
 
 \section*{Impact Statement}
-This paper advances mechanistic understanding of sub-quadratic and hybrid language models and introduces a lightweight, zero-retraining 12.5\% critical-head protection heuristic for 4-bit quantization. Lower-cost, higher-fidelity compressed long-context models can broaden access to open-weight LLMs and reduce inference energy consumption. No human-subject data or dual-use capability amplifiers are introduced beyond standard public-model efficiency improvements.
+This paper advances mechanistic understanding of sub-quadratic and hybrid language models and provides an honestly scoped, confound-controlled audit of mixed-precision low-bit quantization---highlighting both when zero-calibration heavy-tail or decay-clock heuristics match calibrated methods and when short-passage calibration degrades long-context retrieval. No human-subject data or dual-use capability amplifiers are introduced beyond standard public-model efficiency analysis.
 
 \bibliographystyle{plainnat}
 \bibliography{../references}
@@ -426,7 +509,9 @@ We fit a 3-level hierarchical Bernoulli logistic model $\operatorname{logit}P(y_
 \texttt{c12\_preregistered\_protocol.json}: \texttt{27f14e3d4ec7093e5b3a368d3effee3e555bd24e385b9b60e9d7df9d9e8d7826}\\
 \texttt{c12\_ruler\_stimuli.json}: \texttt{f2fcb2b98a77683df5924883b582904aa5d238fa7a0092cdd750f9a297845b89}\\
 \texttt{c13\_preregistered\_protocol.json}: \texttt{e667a011deea855b53186aea79faa5cccc56cf2c10c7e850931bd3a7bd0035fb}\\
-\texttt{c13\_long\_ruler\_stimuli.json}: \texttt{99f387eaf7cbfecd347e778b3ed42d45bc208e8026bdc4e8aa98bb6a8ecaa90b}
+\texttt{c13\_long\_ruler\_stimuli.json}: \texttt{99f387eaf7cbfecd347e778b3ed42d45bc208e8026bdc4e8aa98bb6a8ecaa90b}\\
+\texttt{c14\_preregistered\_protocol.json}: \texttt{20ed2f854d947210a5982ce7ff1ba6b1ef8216d4dd6e5558480a7dc14e25ed21}\\
+\texttt{c14\_general\_benchmarks.json}: \texttt{4d90744aebec0e968f2bdca3e874e2b17f723633bcb028dd8222db2fb35b6091}
 }
 
 \end{document}
