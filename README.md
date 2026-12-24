@@ -2,26 +2,19 @@
 
 **Author:** Qingyuan Wu (Independent Researcher, `hkhvk70@gmail.com`)
 
-**Full Preprint PDF (v4.0 — 17 checkpoints, 6 lineages, 13 figures, Campaigns 11–14D):** [`Qingyuan_Wu_2026_Dont_Scramble_the_Clocks_v4.pdf`](Qingyuan_Wu_2026_Dont_Scramble_the_Clocks_v4.pdf)  
-**Complete arXiv / Overleaf Source Bundle (with `.bbl`):** [`arxiv_submission_v4_with_bbl.zip`](arxiv_submission_v4_with_bbl.zip)  
+**Full Preprint PDF (v5.0 — 17 checkpoints, 6 lineages, 16 figures, Campaigns 11–15):** [`Qingyuan_Wu_2026_Dont_Scramble_the_Clocks_v5.pdf`](Qingyuan_Wu_2026_Dont_Scramble_the_Clocks_v5.pdf)  
+**Complete arXiv / Overleaf Source Bundle (with `.bbl`):** [`arxiv_submission_v5_with_bbl.zip`](arxiv_submission_v5_with_bbl.zip)  
 **ICML 2027 Two-Column Draft (double-blind):** [`icml2027/main_icml.pdf`](icml2027/main_icml.pdf)  
 **ICML 2027 Source Bundle:** [`icml2027/icml2027_submission_bundle.zip`](icml2027/icml2027_submission_bundle.zip)
 
 ---
 
-## Abstract
-
-Across **17 open-weight checkpoints** spanning **six architectural lineages** (`1.2B–35B` parameters)—selective state-space models (Mamba-1/2), delta-rule linear RNNs (RWKV-7), SSM–Attention hybrids (Falcon-H1, Zamba2, Bamba/Granite), and frontier Gated DeltaNet hybrids with 4-stream Hyper-Connections (`Qwen4-35B-A3B`)—we test pure multiplicative log-ratio timescale interventions validated by exact `m=1.0` identity (`|ΔNLL| < 1e-4`), `N=50` state-carry gates, and `N=50` real-`Δt` FP32 ODE/DeltaNet parity (`min cos >= 0.99995` across 17/17 models).
-
-### Key Findings (v4.0 / Campaigns 11–14D — Honest Self-Audit Edition)
-1. **Granularity Reality Check (Retracting Coarse `per_head_sym` Overgeneralization):** All 4/4 tested architectures (`Qwen4-35B-A3B` 4-bit, `RWKV7-7.2B` 4-bit, `Mamba-Codestral-7B` 4-bit, `Falcon-H1-7B` 3-bit) show catastrophic `out_proj` collapse under coarse `per_head_sym` (1 scale per `[d_out, dv]` slice) **but are completely lossless under industry-standard `g128_asym`** (`ΔNLL = -0.001` to `+0.040`; `GPTQ g128 = -0.011` to `+0.001`). Real `Qwen4` public benchmarks (`MMLU=120 / ARC-C=80 / GSM8K=32`) confirm 4-bit `g128` integrity. On `RWKV7-7.2B`, `H128` Hadamard rotation harms 4-bit (`+0.171` vs `+0.036`) due to cross-head mixing (`dv=64`); at 3/2-bit even intra-head `H64` degrades `RWKV-7`.
-2. **`Qwen4` 8-Octile Anatomy & `19.3×` Superadditive Cascade:** Under coarse `per_head_sym` INT4, the eight single-octile `ΔNLL` penalties sum to `+0.348` versus `+6.717` jointly (`19.3×` gap), triggered by U-shaped heavy-tail extremes in `O1` (`0.03–0.78t`, kurtosis `26.2`, max `346.4`, crest `32.1`). Protecting `O1` alone rescues R4K to `95.3%`.
-3. **Complete 4-Lineage `g128` INT2 Atlas (`12.5%` BF16 protection):**
-   - **Static heavy-tail rules win 3/4 lineages:** Zero-calibration `Kurt12`/`Crest12` dominate `Falcon-H1-7B` (`+0.026/+0.053` vs `+0.398`, matching `GPTQ +0.023`), `Mamba-Codestral-7B` (`Kurt12 +0.229`, `100%/73.4%`), and `RWKV7-7.2B` (`Crest12 +0.139`, `94.5%/50.0%`; `Kurt12 +0.161`, `95.3%/43.8%` — `39.5×` below `All +5.491`, beating `Slow12 +0.356` and `Hess12 +5.254`).
-   - **Unique dynamical exception (`Qwen4-35B-A3B`):** On `g128` INT2, `Kurt12 (+0.216)` and `Crest12 (+0.214)` fail to beat `Slow12 (+0.210)`, whereas decay clock **`Fast12` slashes `ΔNLL` by `51.4%`** (`+0.244 → +0.119`), matching calibrated `Hess12 (+0.109)`.
-   - **Short-Calibration `AWQ`/`GPTQ` 4K RULER Trap:** Calibrated on 12 short (`≤256t`) neutral passages, 2-bit `AWQ`/`GPTQ` on `Mamba-Codestral-7B` improve neutral `ΔNLL` (`+0.178/+0.013` vs `+0.397`) **yet collapse 4K RULER (`65.6% → 18.8%/37.5%`)**, rescued by `Slow12` (`50.0%/45.3%`).
-4. **Honest Negative Boundary — A5 Frequency-Split YaRN (`RWKV7-13.3B`):** Across 24 arms (sign parity `0.00e+00`), no arm clears the `+6 pp` R16K gate (best: `yarn_ramp_8_256_2x`, `R4K=96.9%`, `R8K=87.5%`, `R16K=40.6%` vs `37.5%` base; negative control `<2t` also hits `40.6%`). Stretching slow heads `4×–8×` leaves `ΔNLL ≤ +0.0037` yet breaks `R8K/R16K` (`12.5%–27.1%`).
-5. **Core Mechanisms Retained from v1–v3:** Relative clocks over absolute scale across 6 lineages, deep `<2t` smearing falsified on 15/16 models, 10/10 parallel-vs-sequential hybrid dichotomy (incl. 4-stream HC `Qwen4`), 4K–16K RULER invariants, and **30/30 converged 4-chain Folded-NCP Bayesian HMC fits** (`Split-Rhat <= 1.0084`, `Bulk-ESS >= 486.2`).
+## Key Highlights (v5.0 / Campaigns 11–15)
+1. **In-Sample `GPTQ`/`AWQ` Trap Across 6/6 Lineages (`C15-1 / C15-3`):** `c10["neutral_calib_12"]` contained only `337–417` tokens; evaluating `GPTQ` (`damp=0.01`) out-of-sample causes severe collapse on 2-bit `Mamba-Codestral-7B` (`16K` calib: `ΔNLL=+1.255, K16=42.2%, R4K=18.8%`) and `RWKV7-7.2B` (`+0.312, 67.2%/26.6%`). Short-calibration `GPTQ` masks massive retrieval failures behind near-zero in-sample `ΔNLL` across all 6/6 lineages (worst: `granite-4.0-h-tiny`, `-0.0044` yet `K16=8.6%`).
+2. **Zero-Calibration `Crest12`/`Kurt12` Sweeps 9/10 INT2 Models (`C15-3 / C15-4`):** Without any calibration data or Hessian, protecting `12.5%` heavy-tail `out_proj` heads lifts `RWKV7-13.3B` `K16` `7.8%→97.7%` / `R4K` `17.2%→92.2%` (`60×` lower `ΔNLL`), beats 10/10 random seeds on `RWKV7-7.2B`, `Falcon-H1-7B`, and `Codestral-7B`, and ties/beats BF16 `MMLU`/`ARC-C` on **4/4 lineages** (`Qwen4` `79.2/95.0%`, `Falcon-H1` `76.7/90.0%` + `GSM8K 81.3%`, `Codestral` `45.8/51.3%` + `GSM8K 31.3%` vs `AWQ 9.4% / GPTQ 6.3%`, `RWKV7-7.2B` `64.2/73.8%`, with **`Slow12` leading `RWKV7 GSM8K` at `43.8%`**). Only **`Qwen4-35B-A3B`** favors decay clock **`Fast12`** (`+0.119`, beating 10/10 random seeds `+0.214±0.035`).
+3. **10-Seed Exact Tests, 32K MK-NIAH & Spontaneous Bipolar LoRA YaRN (`C15-5 / C15-6`):** `Falcon-H1-7B` (`86.9% vs 17.0%`) and `RWKV7-13.3B` (`31.9% vs 15.9%`) both reach exact `p=0.001953` on 10-seed R4K; at **32K tokens**, `Falcon-H1` retains `RankPres=57.5%` vs `Wall=9.2%` while `Qwen4` retains `U2x/U4x=87.5%` vs `RankPres=8.3%`. On `RWKV7-7.2B`, 9.6-min co-adapted LoRA + `w_lora` biases lifts `R4K/R8K/R16K` to **`100/100/100%`** and spontaneously discovers a zero-mean bipolar frequency-split YaRN (`Q1 0.956× → Q4 1.044×`).
+4. **Full-Network Scope (`C15-2`) & Granularity Audit (`C14`):** Coarse `per_head_sym` 4-bit collapse disappears under industry `g128_asym` at 4-bit (and 3-bit `Falcon-H1`); `out_proj` explains `60%` (`b=3`) and `77%` (`b=2`) of full-network `Codestral` error, and `Fast12` (`1.77%` of dense params) eliminates `100%` of `out_proj` loss in `Qwen4` `b=4`.
+5. **Retained Foundations:** 10/10 parallel-vs-sequential hybrid causal patching dichotomy, deep `<2t` smearing falsified on 15/16 models, `A5` training-free YaRN negative boundary, and **30/30 converged 4-chain Folded-NCP Bayesian HMC fits** (`Split-Rhat <= 1.0084`, `Bulk-ESS >= 486.2`).
 
 ## Reproducibility Checksums (`SHA-256`)
 - `c10_frozen_stimuli.json`: `0086c7027fcca7a58b9562adb924bf5aebed12753288d3829c28c5331a5a6602`
@@ -32,6 +25,7 @@ Across **17 open-weight checkpoints** spanning **six architectural lineages** (`
 - `c13_long_ruler_stimuli.json`: `99f387eaf7cbfecd347e778b3ed42d45bc208e8026bdc4e8aa98bb6a8ecaa90b`
 - `c14_preregistered_protocol.json`: `20ed2f854d947210a5982ce7ff1ba6b1ef8216d4dd6e5558480a7dc14e25ed21`
 - `c14_general_benchmarks.json`: `4d90744aebec0e968f2bdca3e874e2b17f723633bcb028dd8222db2fb35b6091`
+- `c15_preregistered_protocol.json`: `8fd0fe935977076d9cb52f05a25c78fe47d6d11fe7793f198533c7fa44f8b008`
 
 ## Citation
 
@@ -40,6 +34,6 @@ Across **17 open-weight checkpoints** spanning **six architectural lineages** (`
   title={Don't Scramble the Clocks: Lineage-Specific Timescale Routing and Critical-Head Quantization in State-Space and Hybrid LLMs},
   author={Wu, Qingyuan},
   year={2026},
-  note={Independent Researcher Preprint (v4.0)}
+  note={Independent Researcher Preprint (v5.0)}
 }
 ```
