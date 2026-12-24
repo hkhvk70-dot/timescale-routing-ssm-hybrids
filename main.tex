@@ -36,7 +36,7 @@ Modern sub-quadratic language models---including selective state-space models (M
 \textbf{(2) Deep ($L \ge 1$) local fast-head ($<2\text{t}$) smearing is falsified:} matched-octave slowing of $<2\text{t}$ heads leaves 15/16 competent checkpoints intact ($86.1\%$--$100.0\%$, including $100.0\%$ on \texttt{Qwen4-35B-A3B}).
 \textbf{(3) 10/10 hybrid architectural dichotomy via causal activation patching:} clean Attention $K,V$ rescues all 5/5 \emph{parallel} hybrids (\texttt{Falcon-H1}, $34.1\%$--$99.7\%$, $+79.1\text{ pp}$ on pure pretrained \texttt{7B-Base}), whereas all 5/5 \emph{sequential interleaved} hybrids---including 4-stream Hyper-Connection \texttt{Qwen4-35B-A3B}---suffer filler/query readout overwriting (\texttt{SSMFilQ} rescue: $100.0\%$ on \texttt{Qwen4} $K=16$ and $97.9\%$ on 4K RULER; $98.4\%$ on \texttt{Zamba2-7B-FP32}).
 \textbf{(4) Real 4K/8K RULER sharpens the invariance hierarchy:} \texttt{Wall} collapses all three tested lineages by $-60.9$ to $-87.9\text{ pp}$, revealing that parallel \texttt{Falcon-H1} requires only ordinal rank order ($89.6\%$--$92.5\%$) while \texttt{Qwen4} requires exact ratio-preserving spacing (\texttt{Uniform 4x} $= 100.0\%$ at 8K vs.\ \texttt{RankPres} $= 11.7\%$).
-\textbf{(5) Constructive 4-bit quantization payoff:} exact bidirectional $|\Delta|$-matched lesions separate Top-12.5\% from Bottom-12.5\% heads by up to $80.5\text{ pp}$ on \texttt{Qwen4-35B-A3B} ($19.5\%$ vs.\ $100.0\%$). Protecting only those 12.5\% heads (discovered on $N=32$ short $\sim 400$-token episodes) in BF16 under 4-bit quantization transfers zero-shot to real 4,216-token RULER on \texttt{Qwen4-35B-A3B}, rescuing accuracy from $15.6\% \to \mathbf{89.1\%}$ ($+73.5\text{ pp}$ over All-Quant, $+51.9\text{ pp}$ over matched Random-12.5\% at $37.2\%$) and cutting neutral LM $\Delta\text{NLL}$ by $85\%$ ($+6.56 \to +0.98\text{ nats}$), while transparently delineating 3-bit floor boundaries.
+\textbf{(5) Constructive quantization audit \& 4-lineage INT2 atlas.} Exact bidirectional $|\Delta|$-matched lesions separate Top-12.5\% from Bottom-12.5\% heads by up to $80.5\text{ pp}$ on \texttt{Qwen4-35B-A3B} ($19.5\%$ vs.\ $100.0\%$). Under coarse \texttt{per\_head\_sym} 4-bit quantization, protecting Top-12.5\% or zero-calibration \texttt{Fastest-12.5\%} rescues 4K RULER from $15.6\%\to 89.1\%$--$95.3\%$; \textbf{Campaign~14 audits this rigorously} and shows the 4-bit collapse disappears under industry-standard \texttt{g128\_asym} across all 4/4 lineages (and 3-bit \texttt{Falcon-H1-7B}; \texttt{GPTQ} $\Delta\text{NLL}\le +0.001$). At extreme \texttt{g128} \textbf{2-bit}, static heavy-tail rules (\texttt{Kurt12}/\texttt{Crest12}) dominate 3/4 architectures (slashing \texttt{Falcon-H1} by $93\%$ and \texttt{RWKV7-7.2B} by $39.5\times$ to $94.5\%/50.0\%$), whereas \texttt{Qwen4-35B-A3B} uniquely favors decay clock \texttt{Fast12} ($-51.4\%$ vs.\ $-12\%$ for \texttt{Kurt12}/\texttt{Crest12}); short-passage \texttt{AWQ}/\texttt{GPTQ} improves neutral $\Delta\text{NLL}$ while degrading 4K RULER on \texttt{Mamba-Codestral-7B} ($65.6\%\to 18.8\%/37.5\%$), rescued by \texttt{Slow12} ($50.0\%/45.3\%$). Training-free frequency-split YaRN on \texttt{RWKV7-13.3B} fails to clear the $+6\text{ pp}$ 16K gate (max $40.6\%$ vs.\ $37.5\%$ base).
 \end{abstract}
 
 \section{Introduction}
@@ -450,17 +450,56 @@ On \texttt{Qwen4} (Figure~\ref{fig:c13_fig3}), Gaussian jitter $\sigma\le 1.0\te
 \label{fig:c13_fig3}
 \end{figure}
 
+\section{Campaign 14 Audit: Industry-Standard Granularity, 4-Lineage INT2 Atlas, and Frequency-Split YaRN}
+\label{sec:c14}
+
+Campaign~14 (\texttt{SHA-256}-locked locally prior to GPU execution) performs a strict self-audit of the coarse \texttt{per\_head\_sym} collapses in Campaigns~12--13, evaluates training-free frequency-split YaRN on \texttt{RWKV7-13.3B}, and completes a fully symmetric 4-lineage \texttt{g128\_asym} INT2 atlas.
+
+\paragraph{1. Granularity reality check (all 4/4 lineages lossless under \texttt{g128\_asym} 4-bit).}
+Replacing coarse \texttt{per\_head\_sym} (one scale per $[d_{\text{out}},d_v]$ slice) with row-wise asymmetric \texttt{g128\_asym} eliminates collapse across all four cached lineages (Figure~\ref{fig:c14_fig1}B): \texttt{Qwen4-35B-A3B} INT4 ($+6.7165\to -0.0008$, $100\%/100\%$), \texttt{RWKV7-7.2B} INT4 ($+8.9697\to +0.0362$, $248\times$ lower), \texttt{Mamba-Codestral-7B} INT4 ($+0.5276\to +0.0062$), and \texttt{Falcon-H1-7B} INT3 ($+2.5628\to +0.0398$, $100\%/98.4\%$). Cholesky \texttt{GPTQ g128} yields $-0.0105, -0.0020, -0.0012,$ and $+0.0014$, respectively. On real \texttt{Qwen4} public benchmarks (\texttt{MMLU=120}, \texttt{ARC-C=80}, \texttt{GSM8K=32}, \texttt{max\_new=160}), 4-bit \texttt{g128\_all} ($79.2\%/95.0\%/40.6\%$) and \texttt{GPTQ+Fast12} ($80.8\%/96.3\%/34.4\%$) preserve BF16 base ($77.5\%/93.8\%/25.0\%$). On \texttt{RWKV7-7.2B}, cross-head \texttt{had128\_g128} degrades 4-bit $\Delta\text{NLL}$ ($+0.1705$ vs.\ $+0.0362$), whereas intra-head \texttt{had64\_g64} ($+0.0431$ vs.\ \texttt{g64} $+0.0395$) isolates the 4-bit penalty to cross-head mixing; at 3-bit and 2-bit even $H_{64}$ harms \texttt{RWKV-7} ($b=3$: $+0.511$ vs.\ $+0.187$; $b=2$: $+7.04$ vs.\ $+5.16$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/c14_fig1_a5_yarn_and_granularity.png}
+\caption{Campaign 14 A5 (\texttt{RWKV7-13.3B} frequency-split YaRN negative boundary) and A1 (4-lineage \texttt{per\_head\_sym} vs.\ industry \texttt{g128\_asym} / \texttt{QuaRot} / \texttt{AWQ} / \texttt{GPTQ}).}
+\label{fig:c14_fig1}
+\end{figure}
+
+\paragraph{2. Qwen4 8-octile U-shape and $19.3\times$ superadditive cascade.}
+Splitting all 960 \texttt{Qwen4} DeltaNet heads into eight 120-head octiles (Figure~\ref{fig:c14_fig2}) uncovers U-shaped heavy-tail extremes peaking in \texttt{O1} ($\tau\in[0.03,0.78]\text{t}$: kurtosis $26.2$, max $346.4$, crest $32.1$) and \texttt{O8} ($\tau>1{,}732\text{t}$: activation $0.179$). Under coarse \texttt{per\_head\_sym} INT4, single-octile \emph{quantize-only} $\Delta\text{NLL}$ values sum to $+0.3478$ versus $+6.7165$ jointly ($19.3\times$ superadditive gap), yet protecting \texttt{O1} alone restores R4K to $95.3\%$ ($\Delta\text{NLL}=+0.563$). Static zero-calibration \texttt{Kurt12} ($+0.549$), \texttt{Crest12} ($+0.621$), and calibrated \texttt{Hess12} ($+0.559$) match \texttt{Fast12} ($+0.563$) at this coarse granularity, while \texttt{Frob12} fails ($+6.152$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/c14_fig2_qwen4_octile_cascade.png}
+\caption{Campaign 14B: \texttt{Qwen4-35B-A3B} 8-octile U-shaped extremes and $19.3\times$ superadditive \texttt{per\_head\_sym} INT4 cascade triggered by \texttt{O1}.}
+\label{fig:c14_fig2}
+\end{figure}
+
+\paragraph{3. Complete 4-lineage \texttt{g128} INT2 atlas and short-calibration \texttt{AWQ}/\texttt{GPTQ} trap.}
+Pushing industry \texttt{g128\_asym} to 2-bit across all four lineages (Figure~\ref{fig:c14_fig4}) reveals: (i) static zero-calibration \texttt{Kurt12}/\texttt{Crest12} dominate 3/4 architectures---\texttt{Falcon-H1-7B} ($+0.026/+0.053$ vs.\ $+0.398$, matching \texttt{GPTQ} $+0.023$), \texttt{Mamba-Codestral-7B} (\texttt{Kurt12} $+0.229$, $100\%/73.4\%$), and \texttt{RWKV7-7.2B} (\texttt{Crest12} $+0.139$, $94.5\%/50.0\%$; \texttt{Kurt12} $+0.161$, $95.3\%/43.8\%$, beating both \texttt{Slow12} $+0.356$ and \texttt{Hess12} $+5.254$, while \texttt{Slow12} still crushes \texttt{Fast12} $74.2\%$ vs.\ $8.6\%$ at 2-bit and R4K $51.6\%$ vs.\ $15.6\%$ at 3-bit); (ii) \texttt{Qwen4-35B-A3B} is the unique dynamical exception where \texttt{Fast12} ($+0.119$, $-51.4\%$) matches \texttt{Hess12} ($+0.109$) and decisively beats \texttt{Kurt12}/\texttt{Crest12} ($+0.216/+0.214$); and (iii) short-passage (\texttt{$\le 256$ tok}) \texttt{AWQ} and \texttt{GPTQ} on \texttt{Mamba-Codestral-7B} slash 2-bit $\Delta\text{NLL}$ ($+0.178/+0.013$ vs.\ $+0.397$) \emph{while collapsing 4K RULER} ($65.6\%\to 18.8\%/37.5\%$), rescued by \texttt{Slow12} ($50.0\%/45.3\%$; and on \texttt{RWKV7-7.2B}, \texttt{AWQ+Slow12} lifts R4K $18.8\%\to 46.9\%$ and \texttt{GPTQ+Slow12} lifts $31.2\%\to 43.8\%$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/c14_fig4_4lineage_b2_atlas.png}
+\caption{Campaign 14D complete 4-lineage \texttt{g128\_asym} INT2 atlas (12.5\% BF16 protection) and short-calibration \texttt{AWQ}/\texttt{GPTQ} 4K RULER trap.}
+\label{fig:c14_fig4}
+\end{figure}
+
+\paragraph{4. Negative boundary: A5 frequency-split YaRN on \texttt{RWKV7-13.3B}.}
+Across 24 arms (sign parity $0.00\text{e+}00$), no arm clears the pre-registered $+6\text{ pp}$ R16K gate (best: \texttt{yarn\_ramp\_8\_256\_2x}, R4K $96.9\%$, R8K $87.5\%$, R16K $40.6\%$ vs.\ $37.5\%$ base, $\Delta\text{NLL}=-0.0016$; negative control $<2\text{t}$-only $2\times$ also hits $40.6\%$ R16K with R8K $79.2\%$). Stretching the slowest $12.5\%$--$25\%$ heads by $4\times$--$8\times$ leaves $\Delta\text{NLL}\le +0.0037$ yet collapses R8K ($12.5\%$--$27.1\%$) and R16K ($12.5\%$--$18.8\%$), falsifying pure inference-time slow-head stretching as a cure for RWKV-7 long-range retrieval.
+
 \section{Discussion, Limitations, and Reproducibility}
 \label{sec:limitations}
 
-Our findings replace a monolithic ``single-mechanism SSM memory'' view with a sharper, lineage-specific account across 17 checkpoints and six lineages: (i) \texttt{Falcon-H1} and \texttt{RWKV-7} organize long-range associative memory around intra-layer head timescale rank order, while \texttt{Qwen4-35B-A3B} additionally requires exact inter-head log-spacing preservation at 4K--8K; (ii) pure \texttt{Mamba-1/2} and weight-shared \texttt{Zamba2} require tight absolute decay calibration; (iii) deep $<2$-token local smearing is excluded across 15/16 competent checkpoints; (iv) parallel vs.\ sequential interleaved hybrids implement fundamentally distinct SSM--Attention handoffs (10/10 dichotomy, extending to 4-stream Hyper-Connection \texttt{Qwen4}); and (v) protecting just 12.5\% timescale-critical heads under 4-bit quantization delivers up to $+73.5\text{ pp}$ zero-shot rescue on real 4K RULER.
+Our findings replace a monolithic ``single-mechanism SSM memory'' view with a sharper, lineage-specific account across 17 checkpoints and six lineages: (i) \texttt{Falcon-H1} and \texttt{RWKV-7} organize long-range associative memory around intra-layer head timescale rank order, while \texttt{Qwen4-35B-A3B} additionally requires exact inter-head log-spacing preservation at 4K--8K; (ii) pure \texttt{Mamba-1/2} and weight-shared \texttt{Zamba2} require tight absolute decay calibration; (iii) deep $<2$-token local smearing is excluded across 15/16 competent checkpoints; (iv) parallel vs.\ sequential interleaved hybrids implement fundamentally distinct SSM--Attention handoffs (10/10 dichotomy, extending to 4-stream Hyper-Connection \texttt{Qwen4}); and (v) Campaign~14 cleanly scopes low-bit compression across four lineages, retracting coarse \texttt{per\_head\_sym} overgeneralization at \texttt{g128} 4-bit while uncovering static heavy-tail dominance on 3/4 INT2 models, unique \texttt{Fast12} fragility on \texttt{Qwen4}, and a short-calibration \texttt{AWQ}/\texttt{GPTQ} 4K retrieval trap.
 
-\paragraph{Limitations.} Four boundaries strictly scope our claims:
+\paragraph{Limitations.} Five boundaries strictly scope our claims:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-    \item \textbf{RULER horizon and task breadth:} Campaign 12 extends our mechanistic suite to 4K--8K real-prose RULER (MK-NIAH and multi-hop Variable Tracking) across three lineages; scaling to 32K--128K multi-document QA and repository-level code retrieval remains open.
-    \item \textbf{Quantization operating regime and Wall-carry sensitivity:} Critical-head protection delivers dramatic 4-bit gains on \texttt{Qwen4-35B-A3B} ($15.6\% \to 89.1\%$ zero-shot on 4K RULER) and neutral LM $\Delta\text{NLL}$ reductions on \texttt{Falcon-H1-7B}, while 3-bit recurrent quantization on \texttt{Qwen4}/\texttt{RWKV7} remains near chance and \texttt{Qwen4}'s segmented carry KL rises to $0.422$ under extreme \texttt{Wall} perturbations (despite $0.0264$ at $1.0\times$ and $\min\cos=0.999988$ FP32 DeltaNet parity).
-    \item \textbf{Local pre-GPU protocol lock:} Our protocols (\texttt{c11} and \texttt{c12}) were hash-locked locally prior to GPU execution rather than registered on an external third-party timestamp server beforehand; we claim no external timestamp credit.
-    \item \textbf{Complete 30/30 Bayesian convergence:} All 30/30 four-chain HMC fits (covering all 10 models $\times$ 3 priors) now converge with $\widehat{R} \le 1.0084$ and $\text{Bulk-ESS} \ge 486.2$. On 43 Campaign~12 contrasts, $n=5$ seed exact sign-flip permutations hit a discrete floor ($p\ge 0.0625$), pushing Holm-Bonferroni $p_{\text{adj}}$ to $1.0$ despite non-overlapping bootstrap CIs.
+    \item \textbf{RULER horizon and task breadth:} Campaign~12--13 extends our suite to 4K--16K real-prose RULER, QA, and CWE; scaling to 32K--128K multi-document QA remains open, and Campaign~14 A5 falsifies training-free frequency-split YaRN on \texttt{RWKV7-13.3B}.
+    \item \textbf{Quantization granularity and calibration length:} Coarse \texttt{per\_head\_sym} 4-bit collapse disappears under industry \texttt{g128\_asym} at 4-bit (and 3-bit \texttt{Falcon-H1}). Random 12.5\% protection shows extreme seed variance on 2-bit \texttt{RWKV7-7.2B} ($9.4\%$ vs.\ $69.5\%$), and \texttt{AWQ}/\texttt{GPTQ} calibration used 12 short ($\le 256$-token) passages; testing long-context calibration sets is an essential next step.
+    \item \textbf{Carry sensitivity:} \texttt{Qwen4}'s segmented carry KL rises to $0.422$ under extreme \texttt{Wall} perturbations (at \texttt{layer 23 full\_attn}, despite $0.0264$ at $1.0\times$ and $\min\cos=0.999988$ FP32 DeltaNet parity).
+    \item \textbf{Local pre-GPU protocol lock:} Protocols (\texttt{c11}--\texttt{c14}) were hash-locked locally prior to GPU execution; we claim no external third-party timestamp credit.
+    \item \textbf{Complete 30/30 Bayesian convergence:} All 30/30 four-chain HMC fits converge ($\widehat{R} \le 1.0084$, $\text{Bulk-ESS} \ge 486.2$). On 43 Campaign~12 contrasts, $n=5$ seed exact sign-flip permutations hit a discrete floor ($p\ge 0.0625$), pushing Holm-Bonferroni $p_{\text{adj}}$ to $1.0$ despite non-overlapping bootstrap CIs.
 \end{enumerate}
 
 \bibliographystyle{plainnat}
@@ -573,6 +612,12 @@ Campaign 11 pre-GPU protocol lock (\texttt{c11\_preregistered\_protocol.json}) \
 Campaign 12 pre-GPU protocol lock (\texttt{c12\_preregistered\_protocol.json}) \texttt{SHA-256}:\\
 \texttt{27f14e3d4ec7093e5b3a368d3effee3e555bd24e385b9b60e9d7df9d9e8d7826}.\\
 Campaign 12 frozen RULER stimuli (\texttt{c12\_ruler\_stimuli.json}) \texttt{SHA-256}:\\
-\texttt{f2fcb2b98a77683df5924883b582904aa5d238fa7a0092cdd750f9a297845b89}.
+\texttt{f2fcb2b98a77683df5924883b582904aa5d238fa7a0092cdd750f9a297845b89}.\\
+Campaign 13 pre-GPU protocol lock (\texttt{c13\_preregistered\_protocol.json}) \texttt{SHA-256}:\\
+\texttt{e667a011deea855b53186aea79faa5cccc56cf2c10c7e850931bd3a7bd0035fb}.\\
+Campaign 14 pre-GPU protocol lock (\texttt{c14\_preregistered\_protocol.json}) \texttt{SHA-256}:\\
+\texttt{20ed2f854d947210a5982ce7ff1ba6b1ef8216d4dd6e5558480a7dc14e25ed21}.\\
+Campaign 14 general benchmarks (\texttt{c14\_general\_benchmarks.json}) \texttt{SHA-256}:\\
+\texttt{4d90744aebec0e968f2bdca3e874e2b17f723633bcb028dd8222db2fb35b6091}.
 
 \end{document}
