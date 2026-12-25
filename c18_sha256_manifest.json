@@ -1,0 +1,57 @@
+{
+  "release": "v8.0",
+  "files": {
+    "Qingyuan_Wu_2026_Surgical_FastWeight_Unlearning_and_Triton_INT2_v8.pdf": {
+      "bytes": 918297,
+      "sha256": "b8ec42c3d86964b17c54d66e429f1ec798d337e433890e78326e167292bcd465"
+    },
+    "c18_arxiv_submission_v8_with_bbl.zip": {
+      "bytes": 731639,
+      "sha256": "b8cd2b6d26f9d079876350d2d433931c9cd70c299c6aff430a03d48d9c5d8a56"
+    },
+    "c18_repro_scripts_results_and_audits_v8.zip": {
+      "bytes": 833366,
+      "sha256": "9d53bb573f4aa7b4f1b1da7229fd0392049905b46f2a552c83dbe9fe175f4314"
+    },
+    "README_C18.md": {
+      "bytes": 4587,
+      "sha256": "946d507fd7ec386c371ccd71eb3729324a2773d433cef2395c76a30417b376a0"
+    },
+    "c18_verification_audit.json": {
+      "bytes": 5552,
+      "sha256": "5f1abd27ae23c172c5842f16fff3732fe97d8776d2f78bbb894574fa6d9ab6dc"
+    },
+    "exp18_1_surgical_unlearning.json": {
+      "bytes": 7483,
+      "sha256": "c7ba5f0076cf0de68d074603ed4115b977b94753d4f67e23ac03d8badb15b5a4"
+    },
+    "exp18_2_chinese_multitoken_15b.json": {
+      "bytes": 18425,
+      "sha256": "ecc5c700e85a3078c5796f5b400464ca0179e659aced041a54ff624ca26a1a79"
+    },
+    "exp18_3b_cross_species_overwrite.json": {
+      "bytes": 3690,
+      "sha256": "ddfbf46208ace0199262acc81ec13123829e960f4b1dee35b5fb3b9d0d15512f"
+    },
+    "exp18_3_tri_model_relay.json": {
+      "bytes": 2948,
+      "sha256": "8817bf996c1590c0aaea3f48030035e04c59fa512234ce623d54d9808ca45109"
+    },
+    "exp18_4_blackwell_int2_speedup.json": {
+      "bytes": 6573,
+      "sha256": "e34383fed4ec4aa8b4f996783cafdd0732fee06e930acc59f71f3336dc9c2d78"
+    },
+    "exp18_5_anti_sycophancy_hippocampus.json": {
+      "bytes": 10629,
+      "sha256": "e1e973363658ef271c89614db25534968f74c7be29c86c0346b9993bbaf474db"
+    },
+    "c18_fig1_unlearning_and_chinese_15b.png": {
+      "bytes": 392708,
+      "sha256": "78a6b3ca0113874d2a0f43f998fbe8e6994bac0891e8f2230fd40ce36e453609"
+    },
+    "c18_fig2_relay_blackwell_and_antisyc.png": {
+      "bytes": 377675,
+      "sha256": "55c2cdc4ecfc1e74866b03e3e5e74bc79b1b65cecd30d41910c500171eb4ee6a"
+    }
+  }
+}
