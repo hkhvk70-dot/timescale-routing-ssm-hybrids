@@ -1,0 +1,188 @@
+﻿{
+    "release":  "v7.0 (Campaign 17 Companion Report \u0026 Single-GPU Reproducibility Suite)",
+    "generated_utc":  "2026-12-25T15:37:48Z",
+    "hardware":  "NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB VRAM, 0.65 cap, .00 cloud spend)",
+    "file_count":  36,
+    "files":  [
+                  {
+                      "path":  "arch1_hippocampus.py",
+                      "bytes":  94394,
+                      "sha256":  "c8010eb169caeca0e1f9ba9ce4063af23b2053c1ce648cf6b71d19e08737d908"
+                  },
+                  {
+                      "path":  "arch1b_layer_graft.py",
+                      "bytes":  52794,
+                      "sha256":  "f6c1692695dc2b3e22e7d49cd5af68761365b13c31b4693503c777c169b90445"
+                  },
+                  {
+                      "path":  "arch1c_cross_family_hotswap.py",
+                      "bytes":  79245,
+                      "sha256":  "829e9fb717b202a7392d99c9bb6684c4dee0d5317e6a9ac357c93241ce165863"
+                  },
+                  {
+                      "path":  "arch2a_clock_lock.py",
+                      "bytes":  78454,
+                      "sha256":  "41e22e8444cafa1434ac3ccce1d5cf02d001301a16d1e62e3887a74853edcf1c"
+                  },
+                  {
+                      "path":  "arch2b_kurtosis_int2.py",
+                      "bytes":  63446,
+                      "sha256":  "e10ce28230869bc613ae3bcfd4c3c7e8509ed31a3d486e78660e8b0ea4b3029c"
+                  },
+                  {
+                      "path":  "arch2c_pure_recurrence_and_hybrid_qat.py",
+                      "bytes":  114482,
+                      "sha256":  "d0f7ef1acfa7d645f6e39fc5c8bf7fed07eeae46cbe35ab3d9ed43fb93872a85"
+                  },
+                  {
+                      "path":  "arch3_parallel_dual_state.py",
+                      "bytes":  140144,
+                      "sha256":  "ae2f3369c34ebbcb3ea8c92ddd0815c44a9affc3c92a8f7f9702f7b9e985b091"
+                  },
+                  {
+                      "path":  "arch3b_15b_packed_butler.py",
+                      "bytes":  85676,
+                      "sha256":  "a71613f93c2627aea6c98139faa1467e8b5af2fd7e7df1dff2b5da1f3d4d0448"
+                  },
+                  {
+                      "path":  "butler_dual_brain_demo.py",
+                      "bytes":  29063,
+                      "sha256":  "085cd41b78d3297b94d2af878111ceba733f2eed6ee085f80911a2f78cdd86cd"
+                  },
+                  {
+                      "path":  "env_info.json",
+                      "bytes":  4420,
+                      "sha256":  "b7940fc58ee4ea8fc8b45718e8e8d6e1d618ef9c6b0330e6cd4d45ff4ad61425"
+                  },
+                  {
+                      "path":  "env_setup.py",
+                      "bytes":  13942,
+                      "sha256":  "bd6fde331c2e2f7866af2788955e63a59d907afd097753b7b53f269029d9c1ad"
+                  },
+                  {
+                      "path":  "figures/c17_fig1_packed_int2_and_hippocampus.png",
+                      "bytes":  289265,
+                      "sha256":  "665f93cf12dfe1b480e78f83fb427f0f6961ba5836b2502bc47e999b16ddb2c8"
+                  },
+                  {
+                      "path":  "figures/c17_fig2_heterogeneous_layer_graft.png",
+                      "bytes":  281357,
+                      "sha256":  "db8b3684bb4fcb8073ba1e1ab9c0a5cd16549a9ea0cfec1e77b5777b3e5effbf"
+                  },
+                  {
+                      "path":  "figures/c17_fig3_clock_lock_and_kurtosis_int2.png",
+                      "bytes":  397517,
+                      "sha256":  "f755002227356906d627ee710eaafab07835a418f7c8d29c1effdb992213af79"
+                  },
+                  {
+                      "path":  "figures/c17_fig4_parallel_dual_state_butler.png",
+                      "bytes":  430890,
+                      "sha256":  "c7892d5a2ffd6987e195b1319e41713baaa1997600be9ee4a6b3f5f0f9d4e7ae"
+                  },
+                  {
+                      "path":  "figures/c17_fig5_cross_family_hotswap_and_hybrid_qat.png",
+                      "bytes":  512792,
+                      "sha256":  "8ab67a7bba53b1f964dd8992dd224869d45173ea9f3dcb5c794e5486f41f88ab"
+                  },
+                  {
+                      "path":  "figures/c17_fig6_15b_dual_state_8k_butler.png",
+                      "bytes":  503131,
+                      "sha256":  "953c1da88499a11c8f5c47107d095d5d53fae2e754ac39982fdc1fb53a0cc122"
+                  },
+                  {
+                      "path":  "gpu_lock.py",
+                      "bytes":  10319,
+                      "sha256":  "568bdc324f9cc427ca5eea9ee73fb73d1d9d2ca6704e9dacf2affee9b8a6ee32"
+                  },
+                  {
+                      "path":  "make_c17_figures.py",
+                      "bytes":  60388,
+                      "sha256":  "826e5cf0a0ed23ab90e7239ee1244db1ddbc1be4704a3927e4583b4cbcfe7ab0"
+                  },
+                  {
+                      "path":  "packed_int2_kernel.py",
+                      "bytes":  56715,
+                      "sha256":  "5f43d1df08a4845079efdecd4217b2a77687039f912df633332c9c1d035c3253"
+                  },
+                  {
+                      "path":  "paper/main_c17.tex",
+                      "bytes":  62718,
+                      "sha256":  "ea20fae54347fac1bf18022b7b76e475d8d7e1994ff1ae73e4d82c0e57a3e445"
+                  },
+                  {
+                      "path":  "paper/Qingyuan_Wu_2026_Stitching_and_Dual_State_Architectures_v7.pdf",
+                      "bytes":  2652814,
+                      "sha256":  "72ef4bcee8324231d2c814ed6f3cc75af174e3f03ef8ba6adb0187c0c2939ae5"
+                  },
+                  {
+                      "path":  "paper/references.bib",
+                      "bytes":  7526,
+                      "sha256":  "e4456a073e5d7dd97a7f4e201003a11e894162e150ae23d493f7a9f51fc650be"
+                  },
+                  {
+                      "path":  "README_C17.md",
+                      "bytes":  6780,
+                      "sha256":  "296257d365d455e312192432e3d911ef1fc3006ca6bdd2ec508b1b3155ad78f7"
+                  },
+                  {
+                      "path":  "results/c17_verification_audit.json",
+                      "bytes":  35347,
+                      "sha256":  "72f9ea3d39dd2ece16d4519d4d51da86988143805ad5bc12d02ddb38be993510"
+                  },
+                  {
+                      "path":  "results/c17_wave2_verification_audit.json",
+                      "bytes":  58418,
+                      "sha256":  "5518a83e54178c8aeae773e11877b935528d142fd17115b0c2ebb1e4699b1a0f"
+                  },
+                  {
+                      "path":  "results/exp0_packed_int2.json",
+                      "bytes":  106555,
+                      "sha256":  "f9f62cd713dc440bd7df4ae6c38fc71c4e597fe23f9dc82fabdf808e4c08d4d6"
+                  },
+                  {
+                      "path":  "results/exp1a_hippocampus.json",
+                      "bytes":  38432,
+                      "sha256":  "10ea8292ebea737353334d0db7bb5a258458b5a16381de913b3f4b70eba41806"
+                  },
+                  {
+                      "path":  "results/exp1b_layer_graft.json",
+                      "bytes":  14945,
+                      "sha256":  "3ebe8966c7eb975b2e47e48ae39791cd19d3f94a4969a1f02add1b8ed6fe139d"
+                  },
+                  {
+                      "path":  "results/exp1c_cross_family_hotswap.json",
+                      "bytes":  30895,
+                      "sha256":  "86e6d8fe660433db88f508772abd3a5c4370e269d29ada306dec285a6cc3efc7"
+                  },
+                  {
+                      "path":  "results/exp2a_clock_lock.json",
+                      "bytes":  173153,
+                      "sha256":  "0e23667bf72cecb061908cb1d846ebaf3b2572744b289d43854c05eb3e29c35a"
+                  },
+                  {
+                      "path":  "results/exp2b_kurtosis_int2.json",
+                      "bytes":  54673,
+                      "sha256":  "938709cbc93e45c476e65a63746836f0a1a58c96bf5dc11b6cfb0e11df198f6b"
+                  },
+                  {
+                      "path":  "results/exp2c_clock_and_hybrid_qat.json",
+                      "bytes":  137030,
+                      "sha256":  "69c8fd6519faf67107634a8f69de648c8daa91319da8f910f4ccde89fd289b34"
+                  },
+                  {
+                      "path":  "results/exp3_parallel_butler.json",
+                      "bytes":  52657,
+                      "sha256":  "3177e499b10ee51afb40150dc6a321b35c87052cb437735ec7614a4054e44103"
+                  },
+                  {
+                      "path":  "results/exp3b_15b_butler.json",
+                      "bytes":  77804,
+                      "sha256":  "19fd67a618704064a9b52944b3476a222493dabf2de6c105fdf9b2161b26443f"
+                  },
+                  {
+                      "path":  "verify_all_c17.py",
+                      "bytes":  72767,
+                      "sha256":  "677c3d1d6cd5c3843c6341ec80d149653615a9199efbc1e031d973fb12885d56"
+                  }
+              ]
+}
